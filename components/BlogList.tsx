@@ -42,7 +42,7 @@ const BlogList: React.FC = () => {
       {isBlogSubdomain && (
         <header className="max-w-7xl mx-auto mb-16 flex justify-between items-center border-b pb-6 border-gray-200/60">
           <Link to="/" className="text-2xl font-black tracking-tighter">
-            AYAZ<span className="text-red-600">.</span>BLOG
+            Blog
           </Link>
           <a
             href="https://iamayaz.me"
