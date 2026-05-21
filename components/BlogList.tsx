@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { getBlogs, BlogPostData } from '../lib/supabase';
 import { Search, Calendar, Clock, ArrowRight, BookOpen } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { SEO } from '../lib/useSEO';
 
 const BlogList: React.FC = () => {
   const [blogs, setBlogs] = useState<BlogPostData[]>([]);
@@ -11,6 +12,13 @@ const BlogList: React.FC = () => {
   const isBlogSubdomain = window.location.hostname === 'blog.iamayaz.me';
 
   useEffect(() => {
+    // Apply page SEO
+    if (isBlogSubdomain) {
+      SEO.blogSubdomain();
+    } else {
+      SEO.blog();
+    }
+
     async function loadBlogs() {
       try {
         const fetchedBlogs = await getBlogs();
@@ -22,7 +30,7 @@ const BlogList: React.FC = () => {
       }
     }
     loadBlogs();
-  }, []);
+  }, [isBlogSubdomain]);
 
   const filteredBlogs = blogs.filter(blog =>
     blog.title.toLowerCase().includes(searchQuery.toLowerCase()) ||

@@ -2,11 +2,13 @@ import React, { useEffect, useState } from 'react';
 import GlassCard from './GlassCard';
 import { Reveal } from './ui/Reveal';
 import { getAllSiteContent, DEFAULT_SITE_CONTENT } from '../lib/supabase';
+import { SEO } from '../lib/useSEO';
 
 const About: React.FC = () => {
   const [copy, setCopy] = useState<Record<string, string>>(DEFAULT_SITE_CONTENT);
 
   useEffect(() => {
+    SEO.about();
     async function loadCopy() {
       try {
         const data = await getAllSiteContent();

@@ -4,12 +4,14 @@ import { getSkills } from '../lib/supabase';
 import { SkillCategory } from '../types';
 import GlassCard from './GlassCard';
 import { CheckCircle2 } from 'lucide-react';
+import { SEO } from '../lib/useSEO';
 
 const Skills: React.FC = () => {
   const [categories, setCategories] = useState<SkillCategory[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
+    SEO.skills();
     async function loadSkills() {
       try {
         const fetchedSkills = await getSkills();

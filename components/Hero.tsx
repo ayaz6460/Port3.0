@@ -4,12 +4,14 @@ import { ArrowRight, ChevronDown } from 'lucide-react';
 import { InteractiveHoverButton } from '@/components/ui/interactive-hover-button';
 import { getAllSiteContent, DEFAULT_SITE_CONTENT } from '../lib/supabase';
 import { useNavigate } from 'react-router-dom';
+import { SEO } from '../lib/useSEO';
 
 const Hero: React.FC = () => {
   const [copy, setCopy] = useState<Record<string, string>>(DEFAULT_SITE_CONTENT);
   const navigate = useNavigate();
 
   useEffect(() => {
+    SEO.home();
     async function loadCopy() {
       try {
         const data = await getAllSiteContent();

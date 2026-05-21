@@ -1,3 +1,10 @@
-User-Agent: *
+User-agent: *
 Allow: /
-Sitemap: https://www.iamayaz.me/sitemap.xml
+
+# Disallow admin paths from indexing
+Disallow: /admin
+Disallow: /login
+
+# Sitemaps
+Sitemap: https://iamayaz.me/sitemap.xml
+Sitemap: https://blog.iamayaz.me/sitemap.xml

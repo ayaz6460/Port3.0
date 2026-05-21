@@ -4,6 +4,7 @@ import { Project } from '../types';
 import { ExternalLink, Github, ArrowLeft, ChevronRight, ChevronLeft } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
+import { SEO } from '../lib/useSEO';
 
 const AllProjects: React.FC = () => {
     const [projects, setProjects] = useState<Project[]>([]);
@@ -12,10 +13,11 @@ const AllProjects: React.FC = () => {
     const projectsPerPage = 4;
 
     useEffect(() => {
+        SEO.projects();
         window.scrollTo(0, 0);
         async function loadProjects() {
             try {
-                const fetched = await getProjects(false); // all projects
+                const fetched = await getProjects(false);
                 setProjects(fetched);
             } catch (err) {
                 console.error(err);

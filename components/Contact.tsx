@@ -6,6 +6,7 @@ import GlassCard from './GlassCard';
 import AnimatedInputBorder from './ui/animated-input-border';
 import { getAllSiteContent, DEFAULT_SITE_CONTENT } from '../lib/supabase';
 import { Reveal } from './ui/Reveal';
+import { SEO } from '../lib/useSEO';
 
 const Contact: React.FC = () => {
   const [copy, setCopy] = useState<Record<string, string>>(DEFAULT_SITE_CONTENT);
@@ -18,6 +19,7 @@ const Contact: React.FC = () => {
   const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
+    SEO.contact();
     async function loadCopy() {
       try {
         const data = await getAllSiteContent();

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { getBlogPostBySlug, BlogPostData } from '../lib/supabase';
 import { Calendar, Clock, ArrowLeft, BookOpen, Share2 } from 'lucide-react';
+import { SEO } from '../lib/useSEO';
 
 const BlogPost: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -16,6 +17,13 @@ const BlogPost: React.FC = () => {
       try {
         const post = await getBlogPostBySlug(slug);
         setBlog(post);
+        if (post) {
+          if (isBlogSubdomain) {
+            SEO.blogSubdomainPost(post);
+          } else {
+            SEO.blogPost(post);
+          }
+        }
       } catch (err) {
         console.error(err);
       } finally {
@@ -23,7 +31,7 @@ const BlogPost: React.FC = () => {
       }
     }
     loadPost();
-  }, [slug]);
+  }, [slug, isBlogSubdomain]);
 
   const calculateReadingTime = (text: string): string => {
     const wordsPerMinute = 200;
@@ -157,7 +165,7 @@ const BlogPost: React.FC = () => {
       {isBlogSubdomain && (
         <header className="max-w-4xl mx-auto mb-12 flex justify-between items-center border-b pb-6 border-gray-200/60">
           <Link to="/" className="text-2xl font-black tracking-tighter">
-            AYAZ<span className="text-red-600">.</span>BLOG
+            Blog
           </Link>
           <a
             href="https://iamayaz.me"
