@@ -1,11 +1,12 @@
-
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, Link } from 'react-router-dom';
 
 const Navbar: React.FC = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const location = useLocation();
+  const navigate = useNavigate();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -15,18 +16,21 @@ const Navbar: React.FC = () => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  // Scroll to top on route change
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [location.pathname]);
+
   const navLinks = [
-    { name: 'Home', href: 'home' },
-    { name: 'About', href: 'about' },
-    { name: 'Skills', href: 'skills' },
-    { name: 'Projects', href: 'projects' },
-    { name: 'Contact', href: 'contact' },
+    { name: 'Home', href: '/' },
+    { name: 'About', href: '/about' },
+    { name: 'Skills', href: '/skills' },
+    { name: 'Projects', href: '/projects' },
+    { name: 'Blog', href: '/blog' },
+    { name: 'Contact', href: '/contact' },
   ];
 
-  const location = useLocation();
-  const navigate = useNavigate();
-
-  const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, targetId: string) => {
+  const handleLinkClick = (e: React.MouseEvent, href: string) => {
     e.preventDefault();
 
     // Close mobile menu if open
@@ -35,22 +39,7 @@ const Navbar: React.FC = () => {
       document.body.style.overflow = 'auto';
     }
 
-    if (location.pathname !== '/') {
-      navigate('/', { state: { scrollTo: targetId } });
-      return;
-    }
-
-    const element = document.getElementById(targetId);
-    if (element) {
-      const offset = 80; // Account for fixed navbar
-      const elementPosition = element.getBoundingClientRect().top;
-      const offsetPosition = elementPosition + window.pageYOffset - offset;
-
-      window.scrollTo({
-        top: offsetPosition,
-        behavior: 'smooth'
-      });
-    }
+    navigate(href);
   };
 
   const toggleMenu = () => {
@@ -75,48 +64,44 @@ const Navbar: React.FC = () => {
 
   return (
     <nav
-      className={`fixed top-0 left-0 right-0 z-[100] transition-all duration-500 ${isScrolled || isMobileMenuOpen
-        ? 'py-3 bg-white/90 backdrop-blur-xl shadow-sm border-b border-gray-100'
-        : 'py-6 bg-transparent'
-        }`}
+      className={`fixed top-0 left-0 right-0 z-[100] transition-all duration-500 ${
+        isScrolled || isMobileMenuOpen
+          ? 'py-3 bg-white/90 backdrop-blur-xl shadow-sm border-b border-gray-100'
+          : 'py-6 bg-transparent'
+      }`}
     >
-      <div className="max-w-7xl mx-auto px-6 flex justify-between items-center">
-        <motion.a
-          href="#home"
-          onClick={(e) => handleLinkClick(e, 'home')}
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          className="text-2xl font-bold tracking-tighter cursor-pointer"
+      <div className="max-w-7xl mx-auto px-6 flex justify-between items-center text-left">
+        <Link
+          to="/"
+          onClick={(e) => handleLinkClick(e, '/')}
+          className="text-2xl font-bold tracking-tighter cursor-pointer text-gray-900"
         >
           AYAZ<span className="text-red-600">.</span>
-        </motion.a>
+        </Link>
 
         {/* Desktop Nav */}
         <div className="hidden md:flex space-x-8 items-center">
           {navLinks.map((link, i) => (
-            <motion.a
+            <Link
               key={link.name}
-              href={`#${link.href}`}
+              to={link.href}
               onClick={(e) => handleLinkClick(e, link.href)}
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: i * 0.1 }}
-              className="text-sm font-medium text-gray-600 hover:text-red-600 transition-colors cursor-pointer"
+              className={`text-sm font-semibold transition-colors cursor-pointer ${
+                location.pathname === link.href
+                  ? 'text-red-600'
+                  : 'text-gray-600 hover:text-red-600'
+              }`}
             >
               {link.name}
-            </motion.a>
+            </Link>
           ))}
-          <motion.a
-            href="#contact"
-            onClick={(e) => handleLinkClick(e, 'contact')}
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
+          <Link
+            to="/contact"
+            onClick={(e) => handleLinkClick(e, '/contact')}
             className="bg-black text-white px-6 py-2.5 rounded-full text-sm font-bold hover:bg-red-600 hover:shadow-lg transition-all duration-300 cursor-pointer"
           >
-            Work with me 
-          </motion.a>
+            Work with me
+          </Link>
         </div>
 
         {/* Mobile Toggle with Animation */}
@@ -127,17 +112,17 @@ const Navbar: React.FC = () => {
         >
           <motion.span
             variants={topVariants}
-            animate={isMobileMenuOpen ? "opened" : "closed"}
+            animate={isMobileMenuOpen ? 'opened' : 'closed'}
             className="w-6 h-0.5 bg-black rounded-full"
           />
           <motion.span
             variants={middleVariants}
-            animate={isMobileMenuOpen ? "opened" : "closed"}
+            animate={isMobileMenuOpen ? 'opened' : 'closed'}
             className="w-6 h-0.5 bg-black rounded-full"
           />
           <motion.span
             variants={bottomVariants}
-            animate={isMobileMenuOpen ? "opened" : "closed"}
+            animate={isMobileMenuOpen ? 'opened' : 'closed'}
             className="w-6 h-0.5 bg-black rounded-full"
           />
         </button>
@@ -151,31 +136,27 @@ const Navbar: React.FC = () => {
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: '100%' }}
             transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-            className="fixed inset-0 md:hidden bg-white z-[105] flex flex-col pt-24 px-8 space-y-8 h-screen w-screen overflow-y-auto"
+            className="fixed inset-0 md:hidden bg-white z-[105] flex flex-col pt-24 px-8 space-y-8 h-screen w-screen overflow-y-auto text-left"
           >
             {navLinks.map((link, i) => (
-              <motion.a
+              <Link
                 key={link.name}
-                href={`#${link.href}`}
+                to={link.href}
                 onClick={(e) => handleLinkClick(e, link.href)}
-                initial={{ x: 20, opacity: 0 }}
-                animate={{ x: 0, opacity: 1 }}
-                transition={{ delay: i * 0.05 }}
-                className="text-3xl font-bold text-gray-900 hover:text-red-600 transition-colors cursor-pointer"
+                className={`text-3xl font-bold transition-colors cursor-pointer ${
+                  location.pathname === link.href ? 'text-red-600' : 'text-gray-900 hover:text-red-600'
+                }`}
               >
                 {link.name}
-              </motion.a>
+              </Link>
             ))}
-            <motion.a
-              href="#contact"
-              onClick={(e) => handleLinkClick(e, 'contact')}
-              initial={{ x: 20, opacity: 0 }}
-              animate={{ x: 0, opacity: 1 }}
-              transition={{ delay: 0.3 }}
+            <Link
+              to="/contact"
+              onClick={(e) => handleLinkClick(e, '/contact')}
               className="bg-red-600 text-white px-5 py-4 rounded-2xl text-center font-bold text-xl shadow-lg hover:bg-black transition-colors cursor-pointer"
             >
-              Work with me 
-            </motion.a>
+              Work with me
+            </Link>
           </motion.div>
         )}
       </AnimatePresence>

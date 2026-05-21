@@ -1,14 +1,14 @@
-
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Send, Mail, Github, Linkedin, Instagram, Loader2, CheckCircle, AlertCircle } from 'lucide-react';
 import emailjs from '@emailjs/browser';
 import GlassCard from './GlassCard';
 import AnimatedInputBorder from './ui/animated-input-border';
-import { SOCIAL_LINKS } from '../constants';
+import { getAllSiteContent, DEFAULT_SITE_CONTENT } from '../lib/supabase';
 import { Reveal } from './ui/Reveal';
 
 const Contact: React.FC = () => {
+  const [copy, setCopy] = useState<Record<string, string>>(DEFAULT_SITE_CONTENT);
   const [formState, setFormState] = useState({ name: '', email: '', message: '' });
   const [honeypot, setHoneypot] = useState(''); // Spam protection
   const [isSending, setIsSending] = useState(false);
@@ -17,7 +17,18 @@ const Contact: React.FC = () => {
 
   const formRef = useRef<HTMLFormElement>(null);
 
-  // CONFIGURATION: Updated with your EmailJS credentials
+  useEffect(() => {
+    async function loadCopy() {
+      try {
+        const data = await getAllSiteContent();
+        setCopy(data);
+      } catch (err) {
+        console.error(err);
+      }
+    }
+    loadCopy();
+  }, []);
+
   // CONFIGURATION: Updated with your EmailJS credentials
   const SERVICE_ID = import.meta.env.VITE_EMAILJS_SERVICE_ID;
   const TEMPLATE_ID = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
@@ -58,7 +69,7 @@ const Contact: React.FC = () => {
         from_name: formState.name,
         from_email: formState.email,
         message: formState.message,
-        to_email: 'ayaz16318@gmail.com',
+        to_email: copy.social_email || 'ayaz16318@gmail.com',
         sent_at: new Date().toLocaleString(),
       };
 
@@ -79,20 +90,20 @@ const Contact: React.FC = () => {
   };
 
   const socials = [
-    { Icon: Github, href: SOCIAL_LINKS.github },
-    { Icon: Linkedin, href: SOCIAL_LINKS.linkedin },
-    { Icon: Instagram, href: SOCIAL_LINKS.instagram },
+    { Icon: Github, href: copy.social_github },
+    { Icon: Linkedin, href: copy.social_linkedin },
+    { Icon: Instagram, href: copy.social_instagram },
   ];
 
   return (
-    <section id="contact" className="py-24 px-6 overflow-hidden relative">
+    <section id="contact" className="py-28 px-6 overflow-hidden relative min-h-screen flex items-center bg-gray-50/50">
       <AnimatePresence>
         {isSent && (
           <motion.div
             initial={{ opacity: 0, y: -50 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -50 }}
-            className="fixed top-24 left-1/2 -translate-x-1/2 z-[200] w-full max-w-sm px-4"
+            className="fixed top-24 left-1/2 -translate-x-1/2 z-[200] w-full max-w-sm px-4 text-left"
           >
             <div className="bg-white/90 backdrop-blur-xl border border-green-100 shadow-2xl rounded-2xl p-4 flex items-center space-x-4">
               <div className="bg-green-100 p-2 rounded-full text-green-600">
@@ -107,37 +118,37 @@ const Contact: React.FC = () => {
         )}
       </AnimatePresence>
 
-      <div className="max-w-7xl mx-auto">
+      <div className="max-w-7xl mx-auto w-full">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16">
           <div className="text-center lg:text-left">
             <Reveal>
-              <h2 className="text-sm font-bold tracking-widest text-red-600 uppercase mb-4">Get In Touch</h2>
+              <h2 className="text-sm font-bold tracking-widest text-red-600 uppercase mb-4">{copy.contact_badge}</h2>
             </Reveal>
             <Reveal delay={0.3}>
-              <h3 className="text-3xl md:text-5xl font-bold mb-6 md:mb-8">Ready to bring your ideas to life?</h3>
+              <h3 className="text-3xl md:text-5xl font-bold mb-6 md:mb-8">{copy.contact_heading}</h3>
             </Reveal>
             <Reveal delay={0.4}>
               <p className="text-gray-600 text-base md:text-lg mb-8 md:mb-12 max-w-xl mx-auto lg:mx-0">
-                Whether you have a specific project in mind or just want to say hello, feel free to drop a message. I'm always open to new opportunities and collaborations.
+                {copy.contact_description}
               </p>
             </Reveal>
 
-            <div className="space-y-6 flex flex-col items-center lg:items-start">
+            <div className="space-y-6 flex flex-col items-center lg:items-start text-left">
               <Reveal delay={0.5}>
-                <a href={SOCIAL_LINKS.email} className="flex items-center space-x-4 group">
-                  <div className="w-12 h-12 rounded-2xl bg-gray-100 flex items-center justify-center group-hover:bg-red-600 group-hover:text-white transition-all">
+                <a href={`mailto:${copy.social_email}`} className="flex items-center space-x-4 group">
+                  <div className="w-12 h-12 rounded-2xl bg-white flex items-center justify-center group-hover:bg-red-600 group-hover:text-white transition-all shadow-sm border border-gray-100">
                     <Mail size={24} />
                   </div>
                   <div className="text-left">
                     <div className="text-xs uppercase font-bold text-gray-400">Email Me</div>
-                    <div className="text-base md:text-lg font-bold">contact@iamayaz.me</div>
+                    <div className="text-base md:text-lg font-bold text-gray-900">{copy.social_email}</div>
                   </div>
                 </a>
               </Reveal>
 
               <div className="pt-8 w-full">
                 <Reveal delay={0.6}>
-                  <div className="text-xs uppercase font-bold text-gray-400 mb-4">Social Presence</div>
+                  <div className="text-xs uppercase font-bold text-gray-400 mb-4 text-center lg:text-left">Social Presence</div>
                   <div className="flex justify-center lg:justify-start space-x-4">
                     {socials.map(({ Icon, href }, i) => (
                       <motion.a
@@ -162,6 +173,7 @@ const Contact: React.FC = () => {
             whileInView={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.6, delay: 0.4 }}
             viewport={{ once: true }}
+            className="w-full text-left"
           >
             <GlassCard className="!p-6 md:!p-10 w-full max-w-2xl mx-auto relative group">
               <form ref={formRef} onSubmit={handleSubmit} className="space-y-6 relative z-10">
@@ -232,12 +244,13 @@ const Contact: React.FC = () => {
                 <button
                   type="submit"
                   disabled={isSending || isSent}
-                  className={`w-full py-4 rounded-xl font-bold flex items-center justify-center space-x-2 transition-all duration-300 ${isSent
-                    ? 'bg-green-500 text-white cursor-default'
-                    : isSending
+                  className={`w-full py-4 rounded-xl font-bold flex items-center justify-center space-x-2 transition-all duration-300 ${
+                    isSent
+                      ? 'bg-green-500 text-white cursor-default'
+                      : isSending
                       ? 'bg-gray-200 text-gray-500 cursor-not-allowed'
                       : 'bg-red-600 text-white hover:bg-black hover:shadow-xl active:scale-[0.98]'
-                    }`}
+                  }`}
                 >
                   {isSending ? (
                     <>
