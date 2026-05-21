@@ -29,12 +29,13 @@ const MainLayout: React.FC = () => {
 };
 
 const App: React.FC = () => {
-  const [isLoading, setIsLoading] = React.useState(true);
-
   // Subdomain detection
   const hostname = window.location.hostname;
-  const isAdminDomain = hostname === 'login.iamaya.me';
-  const isBlogDomain = hostname === 'blog.iamayaz.me';
+  const isAdminDomain = hostname === 'login.iamaya.me' || hostname === 'login.iamayaz.me';
+  const isBlogDomain = hostname === 'blog.iamayaz.me' || hostname === 'blog.iamaya.me';
+
+  // Skip splash screen entirely for admin and blog subdomains
+  const [isLoading, setIsLoading] = React.useState(!isAdminDomain && !isBlogDomain);
 
   return (
     <div className="min-h-screen flex flex-col relative font-sans">
