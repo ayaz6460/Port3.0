@@ -1,89 +1,77 @@
-import React from 'react';
+import { lazy, Suspense, useLayoutEffect } from 'react';
+import { BrowserRouter, Routes, Route, Navigate, Outlet, useLocation } from 'react-router-dom';
 import Navbar from './components/Navbar';
+import Footer from './components/Footer';
 import Hero from './components/Hero';
+import Projects from './components/Projects';
 import About from './components/About';
 import Skills from './components/Skills';
-import Projects from './components/Projects';
 import Contact from './components/Contact';
-import Footer from './components/Footer';
-import SplashScreen from './components/SplashScreen';
-import Home from './components/Home';
-import AllProjects from './components/AllProjects';
 import BlogList from './components/BlogList';
-import BlogPost from './components/BlogPost';
-import AdminDashboard from './components/AdminDashboard';
-import { BrowserRouter, Routes, Route, Navigate, Outlet } from 'react-router-dom';
-import { AnimatePresence } from 'framer-motion';
+import { SiteProvider, blogDomain } from './components/Site';
 
-// Main Layout to wrap standard pages with Navbar and Footer
-const MainLayout: React.FC = () => {
+const Admin = lazy(() => import('./components/AdminDashboard'));
+const BlogPost = lazy(() => import('./components/BlogPost'));
+const adminDomain = ['login.iamaya.me', 'login.iamayaz.me'].includes(location.hostname);
+
+function Layout() {
+  const { pathname } = useLocation();
+  useLayoutEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [pathname]);
+
   return (
-    <>
+    <SiteProvider>
       <Navbar />
-      <main className="flex-grow">
+      <main key={pathname}>
         <Outlet />
       </main>
       <Footer />
-    </>
+    </SiteProvider>
   );
-};
+}
 
-const App: React.FC = () => {
-  // Subdomain detection
-  const hostname = window.location.hostname;
-  const isAdminDomain = hostname === 'login.iamaya.me' || hostname === 'login.iamayaz.me';
-  const isBlogDomain = hostname === 'blog.iamayaz.me' || hostname === 'blog.iamaya.me';
-
-  // Skip splash screen entirely for admin and blog subdomains
-  const [isLoading, setIsLoading] = React.useState(!isAdminDomain && !isBlogDomain);
-
+export default function App() {
   return (
-    <div className="min-h-screen flex flex-col relative font-sans">
-      <AnimatePresence mode="wait">
-        {isLoading && <SplashScreen onComplete={() => setIsLoading(false)} />}
-      </AnimatePresence>
-
-      {!isLoading && (
-        <BrowserRouter>
-          {isAdminDomain ? (
-            /* Admin Subdomain Route Dispatch */
-            <Routes>
-              <Route path="/" element={<AdminDashboard />} />
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
-          ) : isBlogDomain ? (
-            /* Blog Subdomain Route Dispatch */
-            <Routes>
-              <Route path="/" element={<BlogList />} />
+    <BrowserRouter>
+      <Suspense fallback={<p className="wrap page mono">Loading…</p>}>
+        {adminDomain ? (
+          <Routes>
+            <Route path="/" element={<Admin />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        ) : blogDomain ? (
+          <Routes>
+            <Route element={<Layout />}>
+              <Route index element={<BlogList />} />
               <Route path="/:slug" element={<BlogPost />} />
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
-          ) : (
-            /* Default Multi-Page Site Routes */
-            <Routes>
-              {/* Wrapped in Navbar & Footer */}
-              <Route element={<MainLayout />}>
-                <Route path="/" element={<Home />} />
-                <Route path="/about" element={<About />} />
-                <Route path="/skills" element={<Skills />} />
-                <Route path="/projects" element={<AllProjects />} />
-                <Route path="/blog" element={<BlogList />} />
-                <Route path="/blog/:slug" element={<BlogPost />} />
-                <Route path="/contact" element={<Contact />} />
-              </Route>
-
-              {/* Stealth Dashboard Paths (No Navbar/Footer) */}
-              <Route path="/admin" element={<AdminDashboard />} />
-              <Route path="/login" element={<AdminDashboard />} />
-
-              {/* Catch all */}
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
-          )}
-        </BrowserRouter>
-      )}
-    </div>
+            </Route>
+          </Routes>
+        ) : (
+          <Routes>
+            <Route element={<Layout />}>
+              <Route
+                index
+                element={
+                  <>
+                    <Hero />
+                    <Projects featured />
+                  </>
+                }
+              />
+              <Route path="/about" element={<About />} />
+              <Route path="/skills" element={<Skills />} />
+              <Route path="/projects" element={<Projects />} />
+              <Route path="/blog" element={<BlogList />} />
+              <Route path="/blog/:slug" element={<BlogPost />} />
+              <Route path="/contact" element={<Contact />} />
+            </Route>
+            <Route path="/admin" element={<Admin />} />
+            <Route path="/login" element={<Admin />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        )}
+      </Suspense>
+    </BrowserRouter>
   );
-};
-
-export default App;
+}

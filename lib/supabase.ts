@@ -1,3 +1,4 @@
+import { notes } from './notes';
 import { createClient } from '@supabase/supabase-js';
 import { PROJECTS, SKILLS, SOCIAL_LINKS } from '../constants';
 import { Project, SkillCategory } from '../types';
@@ -32,23 +33,24 @@ export interface BlogPostData {
 // Default Site Text Copy mapping
 export const DEFAULT_SITE_CONTENT: Record<string, string> = {
   // Hero section
-  'hero_badge': 'Full-Stack & Mobile App Developer',
-  'hero_title_first': 'MOHAMMED',
-  'hero_title_last': 'AYAZ',
+  'availability': 'Available for work',
+  'hero_badge': 'Full-stack & mobile app developer',
+  'hero_title_first': 'Mohammed',
+  'hero_title_last': 'Ayaz',
   'hero_founder_text': 'Founder — Engimos',
   'hero_founder_url': 'https://enigmos.vercel.app',
   'hero_cofounder_text': 'Co-Founder — Xovaxy',
   'hero_cofounder_url': 'https://xovaxy.in',
-  'hero_description': 'Building modern web apps with clean UI, smart automation, and real-world functionality.',
+  'hero_description': 'I build web and mobile apps, from QR attendance tools to voice agents that call parents when a student misses class.',
   'hero_cta_text': 'Work with me',
   
   // About section
   'about_badge': 'About Me',
-  'about_heading': 'Passionate about building real-world digital solutions.',
-  'about_p1': 'I am a dedicated full-stack developer and Computer Science student who thrives on the intersection of clean design and powerful automation.',
-  'about_quote': 'I am the Founder of Engimos and Co-Founder of Xovaxy, where I work on building modern digital solutions and innovative platforms.',
-  'about_p2': 'From building complex payment integrations to crafting AI-powered voice agents, my focus is always on creating functional, practical applications that solve actual problems.',
-  'about_p3': 'I specialize in the MERN stack and modern cloud utilities like Supabase, with a keen eye for smooth animations and premium user experiences.',
+  'about_heading': 'I’m Ayaz, a developer and computer science student.',
+  'about_p1': 'A lot of my work starts on campus. Taking attendance, calling parents and issuing fee receipts are all part of a typical day at a college.',
+  'about_quote': 'I built QRollCall to let students check in with a QR code. Another project uses a voice agent to notify parents of an absence in their own language.',
+  'about_p2': 'I founded Engimos and co-founded Xovaxy. My day-to-day tools include React, Node.js, PostgreSQL and Supabase.',
+  'about_p3': 'I also make things for fun, like a version of Snake that runs in the address bar.',
   'about_metric_title': 'CS',
   'about_metric_subtitle': 'Student & Dev',
   'about_metric1_val': '10+',
@@ -59,7 +61,7 @@ export const DEFAULT_SITE_CONTENT: Record<string, string> = {
   // Contact section
   'contact_badge': 'Get In Touch',
   'contact_heading': 'Ready to bring your ideas to life?',
-  'contact_description': "Whether you have a specific project in mind or just want to say hello, feel free to drop a message. I'm always open to new opportunities and collaborations.",
+  'contact_description': 'Tell me what you’re building, who it’s for and where you’d like a hand. You can also email me directly.',
   'contact_email_label': 'Email Me',
   'contact_email': 'contact@iamayaz.me',
   'contact_email_href': 'mailto:ayaz16318@gmail.com',
@@ -116,15 +118,14 @@ export async function getAllSiteContent(): Promise<Record<string, string>> {
   }
 }
 
+const featuredIds = [1, 2, 11, 13];
+
 /**
  * Fetch all projects (or only featured/non-featured)
  */
 export async function getProjects(featuredOnly = false): Promise<Project[]> {
-  if (!supabase) {
-    return featuredOnly 
-      ? PROJECTS.filter(p => [1, 2, 3, 4, 10, 11, 12, 13].includes(p.id)) 
-      : [...PROJECTS];
-  }
+  const local = featuredOnly ? PROJECTS.filter(p => featuredIds.includes(p.id)) : [...PROJECTS];
+  if (!supabase) return local;
   try {
     let query = supabase.from('port_projects').select('*').order('id', { ascending: true });
     if (featuredOnly) {
@@ -132,9 +133,7 @@ export async function getProjects(featuredOnly = false): Promise<Project[]> {
     }
     const { data, error } = await query;
     if (error || !data || data.length === 0) {
-      return featuredOnly 
-        ? PROJECTS.filter(p => [1, 2, 3, 4, 10, 11, 12, 13].includes(p.id)) 
-        : [...PROJECTS];
+      return local;
     }
     return data.map(item => ({
       id: item.id,
@@ -146,9 +145,7 @@ export async function getProjects(featuredOnly = false): Promise<Project[]> {
       githubLink: item.github_link
     }));
   } catch (e) {
-    return featuredOnly 
-      ? PROJECTS.filter(p => [1, 2, 3, 4, 10, 11, 12, 13].includes(p.id)) 
-      : [...PROJECTS];
+    return local;
   }
 }
 
@@ -178,7 +175,7 @@ export async function getSkills(): Promise<SkillCategory[]> {
  * Fetch all published blog posts
  */
 export async function getBlogs(): Promise<BlogPostData[]> {
-  if (!supabase) return [];
+  if (!supabase) return notes;
   try {
     const { data, error } = await supabase
       .from('port_blogs')
@@ -197,7 +194,7 @@ export async function getBlogs(): Promise<BlogPostData[]> {
  * Fetch a single blog post by slug
  */
 export async function getBlogPostBySlug(slug: string): Promise<BlogPostData | null> {
-  if (!supabase) return null;
+  if (!supabase) return notes.find(p => p.slug === slug) ?? null;
   try {
     const { data, error } = await supabase
       .from('port_blogs')
@@ -276,7 +273,7 @@ export async function seedSiteContent(): Promise<{ success: boolean; error?: str
 export async function seedProjects(): Promise<{ success: boolean; error?: string }> {
   if (!supabase) return { success: false, error: 'Supabase is not configured' };
   try {
-    const featuredIds = [1, 2, 3, 4, 10, 11, 12, 13];
+
     const rows = PROJECTS.map(p => ({
       title: p.title,
       description: p.description,

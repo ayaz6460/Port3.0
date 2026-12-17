@@ -757,10 +757,10 @@ CREATE POLICY "Auth delete on ${safeName}" ON ${safeName} FOR DELETE USING (auth
               <div className="bg-white/5 border border-white/5 rounded-3xl p-6 flex flex-col justify-between">
                 <span className="text-xs uppercase font-black tracking-widest text-gray-500 mb-2">Database</span>
                 <span className="text-sm font-black text-green-500 flex items-center gap-1.5 mt-2"><Check size={16} /> Online</span>
-                <span className="text-[10px] text-gray-400 mt-5 truncate">{supabase?.supabaseUrl}</span>
+                <span className="text-[10px] text-gray-400 mt-5 truncate">{import.meta.env.VITE_SUPABASE_URL}</span>
               </div>
             </div>
-            <div className="bg-gradient-to-r from-red-950/20 to-gray-900 border border-white/5 rounded-[2rem] p-8 flex flex-col md:flex-row items-center justify-between gap-6">
+            <div className="bg-gray-900 border border-white/5 rounded-[2rem] p-8 flex flex-col md:flex-row items-center justify-between gap-6">
               <div className="space-y-2 max-w-xl">
                 <h3 className="text-xl font-bold text-white">Direct API — No SQL Function Needed</h3>
                 <p className="text-sm text-gray-400 leading-relaxed font-medium">

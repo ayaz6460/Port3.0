@@ -113,7 +113,7 @@ export const SEO = {
       name: 'Mohammed Ayaz',
       url: 'https://iamayaz.me',
       sameAs: [
-        'https://github.com/NotAyaz',
+        'https://github.com/ayaz6460',
         'https://www.linkedin.com/in/notayaz/',
         'https://instagram.com/iam_ayaz.07'
       ],

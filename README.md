@@ -1,75 +1,27 @@
 # Mohammed Ayaz
-### Founder Enigmos | Co-Founder Xovaxy
 
-[Visit Website](https://www.iamayaz.me)
+A React and TypeScript portfolio built with Vite. The computer, keyboard, mouse and four project illustrations are original Blender models. The files in `public/` are ready to serve without Blender.
 
----
+## Development
 
-## About The Project
+Use Node.js 22 or newer. Install from the lockfile with `npm ci`, then run `npm run dev`. The default port is 3000.
 
-A high-end, futuristic portfolio website featuring a liquid-glass aesthetic and seamless animations. Built to showcase professional work, skills, and entrepreneurial ventures with a premium user experience.
+Run `npx tsc --noEmit` to check types and `npm run build` to create the production site in `dist/`. Run `npm run preview` to serve that build locally. The Vercel rewrites support direct links to the React routes and the URL Snake game.
 
-### Features
+## Content
 
-- **Immersive Design**: Modern "Glassmorphism" UI with fluid animations.
-- **Responsive**: Fully optimized for all devices (Mobile, Tablet, Desktop).
-- **Smooth Navigation**: Integrated routing with React Router and scroll handling.
-- **Interactive Elements**: Powered by Framer Motion for engaging transitions.
-- **Contact Form**: Fully functional contact form using EmailJS.
+- `constants.tsx` holds local projects, skills and social links. The featured project IDs are in `lib/supabase.ts`.
+- `lib/supabase.ts` contains the default page copy and the optional database connection. With no connection, the blog shows two technical notes from `lib/notes.ts`.
+- For the existing CMS, add the two Supabase values from `.env.example` to `.env.local`. The editor is at `/admin`. Review database permissions and the setup SQL before enabling writes.
+- The contact form opens an email draft unless all three EmailJS variables are set. The template receives `from_name`, `from_email`, `message`, `to_email` and `sent_at`. Only use public browser keys in Vite variables.
 
----
+## Artwork
 
-## Built With
+From the project root, use Blender 4.3 with Cycles to regenerate the artwork.
 
-- **React** - Frontend Library
-- **TypeScript** - Type Safety
-- **Tailwind CSS** - Styling Framework
-- **Vite** - Build Tool
-- **Framer Motion** - Animation Library
+```sh
+blender -b -P art/machine.py
+blender -b -P art/work.py
+```
 
----
-
-## Getting Started
-
-Follow these steps to set up the project locally.
-
-### Prerequisites
-
-- Node.js (v16 or higher)
-- npm
-
-### Installation
-
-1.  **Clone the repository**
-    ```sh
-    git clone https://github.com/ayaz6460/Portfoilio-Updated-.git
-    ```
-
-2.  **Install dependencies**
-    ```sh
-    npm install
-    ```
-
-3.  **Environment Setup**
-    Create a `.env.local` file in the root directory and add your keys:
-    ```env
-    VITE_EMAILJS_SERVICE_ID=your_service_id
-    VITE_EMAILJS_TEMPLATE_ID=your_template_id
-    VITE_EMAILJS_PUBLIC_KEY=your_public_key
-    ```
-
-4.  **Run the application**
-    ```sh
-    npm run dev
-    ```
-
----
-
-## Contact
-
-**Mohammed Ayaz**
-
-- Website: [iamayaz.me](https://www.iamayaz.me)
-- GitHub: [ayaz6460](https://github.com/ayaz6460)
-
-Project Link: [https://github.com/ayaz6460/Portfoilio-Updated-](https://github.com/ayaz6460/Portfoilio-Updated-)
+For a single front view use `blender -b -P art/machine.py -- 16`. The script exports camera coordinates to `components/poses.json`. The SVG expressions in `components/Machine.tsx` use these coordinates to follow the screen. The initial page needs one WebP view. Other angles load as the visitor moves the pointer or scrolls. The operating system’s reduced motion preference disables automatic animation and camera changes.

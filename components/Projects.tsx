@@ -1,161 +1,129 @@
-import React, { useState, useEffect } from 'react';
-import { getProjects } from '../lib/supabase';
-import { Project } from '../types';
-import { ExternalLink, Github, ChevronRight, ChevronLeft } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { Link } from 'react-router-dom';
+import { ArrowUpRight, ArrowRight, X } from 'lucide-react';
+import { getProjects } from '../lib/supabase';
+import { SEO } from '../lib/useSEO';
+import type { Project } from '../types';
+import { Star } from './Site';
 
-const Projects: React.FC = () => {
-  const [projects, setProjects] = useState<Project[]>([]);
-  const [startIndex, setStartIndex] = useState(0);
-  const [isLoading, setIsLoading] = useState(true);
-  const projectsPerPage = 4;
-
-  useEffect(() => {
-    async function loadProjects() {
-      try {
-        const fetched = await getProjects(true); // featured only
-        setProjects(fetched);
-      } catch (err) {
-        console.error(err);
-      } finally {
-        setIsLoading(false);
-      }
-    }
-    loadProjects();
-  }, []);
-
-  const projectsToShow = projects.slice(startIndex, startIndex + projectsPerPage);
-
-  const handleNext = () => {
-    if (startIndex + projectsPerPage < projects.length) {
-      setStartIndex(startIndex + projectsPerPage);
-    }
-  };
-
-  const handlePrev = () => {
-    if (startIndex - projectsPerPage >= 0) {
-      setStartIndex(startIndex - projectsPerPage);
-    }
-  };
-
-  return (
-    <section id="projects" className="py-24 px-4 md:px-12" style={{ perspective: '2000px' }}>
-      <AnimatePresence mode="wait">
-        {isLoading ? (
-          <div className="flex flex-col justify-center items-center py-20 text-gray-400">
-            <div className="w-10 h-10 border-4 border-red-600 border-t-transparent rounded-full animate-spin mb-4"></div>
-            <p className="font-semibold text-sm">Loading projects...</p>
-          </div>
-        ) : (
-          <motion.div
-            key={startIndex}
-            initial={{ opacity: 0, rotateY: -90 }}
-            animate={{ opacity: 1, rotateY: 0 }}
-            exit={{ opacity: 0, rotateY: 90 }}
-            transition={{ duration: 0.6, ease: "easeInOut" }}
-            className="max-w-7xl mx-auto bg-black rounded-[2rem] md:rounded-[3rem] p-6 md:p-20 overflow-hidden origin-center text-left"
-          >
-            <div className="mb-20 flex flex-col md:flex-row md:items-end justify-between gap-8 animate-fade-in">
-              <div>
-                <h2 className="text-xs font-black tracking-[0.4em] text-red-500 uppercase mb-4">Case Studies</h2>
-                <h3 className="text-4xl md:text-6xl font-black text-white tracking-tighter">Featured Work.</h3>
-              </div>
-              <p className="max-w-sm text-gray-500 text-sm md:text-base leading-relaxed font-medium">
-                A selection of architectural solutions involving AI integration, payment gateways, and modern full-stack systems.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-12">
-              {projectsToShow.map((project) => (
-                <div key={project.id} className="group relative">
-                  <div className="relative overflow-hidden rounded-[2rem] aspect-video mb-6">
-                    <img
-                      src={project.image}
-                      alt={project.title}
-                      className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110 grayscale group-hover:grayscale-0 opacity-60 group-hover:opacity-100"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent opacity-60" />
-
-                    <div className="absolute top-6 left-6 flex flex-wrap gap-2">
-                      {project.tech.slice(0, 3).map((t) => (
-                        <span key={t} className="text-[9px] font-black uppercase tracking-widest bg-white/10 backdrop-blur-md px-3 py-1 rounded-full text-white border border-white/10">
-                          {t}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="px-2">
-                    <h4 className="text-2xl font-black text-white mb-3 tracking-tight">{project.title}</h4>
-                    <p className="text-gray-500 text-sm mb-6 leading-relaxed line-clamp-2">{project.description}</p>
-
-                    <div className="flex items-center gap-6">
-                      {project.liveLink && (
-                        <>
-                          {project.liveLink.startsWith('/') && project.liveLink !== '/snake' ? (
-                            <Link
-                              to={project.liveLink}
-                              className="text-xs font-black uppercase tracking-[0.2em] text-red-500 flex items-center gap-2 hover:text-white transition-colors"
-                            >
-                              <ExternalLink size={14} /> Live View
-                            </Link>
-                          ) : (
-                            <a
-                              href={project.liveLink}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-xs font-black uppercase tracking-[0.2em] text-red-500 flex items-center gap-2 hover:text-white transition-colors"
-                            >
-                              <ExternalLink size={14} /> Live View
-                            </a>
-                          )}
-                        </>
-                      )}
-                      {project.githubLink && (
-                        <a
-                          href={project.githubLink}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-xs font-black uppercase tracking-[0.2em] text-gray-400 flex items-center gap-2 hover:text-white transition-colors"
-                        >
-                          <Github size={14} /> Repository
-                        </a>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {/* Pagination Controls */}
-            <div className="flex justify-between items-center mt-16">
-              <div>
-                {startIndex > 0 && (
-                  <button
-                    onClick={handlePrev}
-                    className="flex items-center gap-3 text-xs font-black tracking-[0.2em] uppercase text-white bg-white/5 hover:bg-white/10 border border-white/10 px-8 py-4 rounded-full transition-all hover:scale-105"
-                  >
-                    <ChevronLeft size={16} /> Go Back
-                  </button>
-                )}
-              </div>
-              <div>
-                {startIndex + projectsPerPage < projects.length && (
-                  <button
-                    onClick={handleNext}
-                    className="flex items-center gap-3 text-xs font-black tracking-[0.2em] uppercase text-white bg-red-500/20 hover:bg-red-500/30 border border-red-500/30 px-8 py-4 rounded-full transition-all hover:scale-105"
-                  >
-                    View More <ChevronRight size={16} />
-                  </button>
-                )}
-              </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </section>
-  );
+const covers: Record<string, string> = {
+  'AI Absence Notifier System': 'voice',
+  'College Fee Payment System': 'fees',
+  QRollCall: 'roll',
+  VigliNode: 'monitor',
 };
 
-export default Projects;
+function tilt(event: PointerEvent<HTMLElement>) {
+  if (event.pointerType !== 'mouse') return;
+  const node = event.currentTarget;
+  const bounds = node.getBoundingClientRect();
+  node.style.setProperty('--y', ((event.clientX - bounds.left) / bounds.width) * 24 - 12 + 'deg');
+  node.style.setProperty('--x', 12 - ((event.clientY - bounds.top) / bounds.height) * 24 + 'deg');
+}
+
+function Artwork({ project }: { project: Project }) {
+  const cover = covers[project.title];
+  return (
+    <div className={`poster ${cover || 'custom'}`} onPointerMove={tilt}>
+      <img alt="" loading="lazy" src={cover ? '/work/' + cover + '.webp' : project.image} />
+    </div>
+  );
+}
+
+function Details({ project, close }: { project: Project; close: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const node = dialog.current!;
+    node.showModal();
+    return () => node.close();
+  }, []);
+  return (
+    <dialog
+      ref={dialog}
+      onCancel={close}
+      aria-labelledby="detail-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) close();
+      }}
+    >
+      <div className="details">
+        <button className="round close" aria-label="Close project" onClick={close}>
+          <X size={20} />
+        </button>
+        {project.image && <Artwork project={project} />}
+        <div className="detail-copy">
+          <h2 id="detail-title">{project.title}</h2>
+          <p>{project.description}</p>
+          <div className="tech mono">{project.tech.join(' / ')}</div>
+          <div className="project-links">
+            {project.liveLink && project.liveLink !== '#' && project.liveLink !== '/projects' && (
+              <a href={project.liveLink} className="pill" target="_blank" rel="noreferrer">
+                Open project <ArrowUpRight size={17} />
+              </a>
+            )}
+            {project.githubLink && project.githubLink !== '#' && (
+              <a href={project.githubLink} className="line-link" target="_blank" rel="noreferrer">
+                GitHub <ArrowUpRight size={17} />
+              </a>
+            )}
+          </div>
+        </div>
+      </div>
+    </dialog>
+  );
+}
+
+export default function Projects({ featured = false }: { featured?: boolean }) {
+  const [list, setList] = useState<Project[]>([]);
+  const [selected, setSelected] = useState<Project | null>(null);
+  useEffect(() => {
+    if (!featured) SEO.projects();
+    getProjects(featured).then(setList);
+  }, [featured]);
+
+  return (
+    <section id="work" className={'wrap page ' + (featured ? 'selected' : 'archive')}>
+      {featured ? (
+        <div className="section-head">
+          <h2 className="section-title">
+            Selected work<span className="period">.</span>
+          </h2>
+          <Link className="line-link" to="/projects">
+            All projects <ArrowUpRight size={18} />
+          </Link>
+        </div>
+      ) : (
+        <>
+          <Star />
+          <h1 className="headline">
+            All projects<span className="period">.</span>
+          </h1>
+        </>
+      )}
+      <div className={featured ? 'project-grid' : 'project-list'}>
+        {(featured ? list.slice(0, 4) : list).map((p, i) => (
+          <button className="project" key={p.id} onClick={() => setSelected(p)}>
+            {featured ? (
+              <Artwork project={p} />
+            ) : (
+              <span className="mono">{String(i + 1).padStart(2, '0')}</span>
+            )}
+            <span className="project-info">
+              <strong>{p.title}</strong>
+              <span className="mono">{p.tech.slice(0, 3).join(' / ')}</span>
+            </span>
+            <span className="round">
+              <ArrowUpRight size={21} />
+            </span>
+          </button>
+        ))}
+      </div>
+      {featured && (
+        <Link className="pill all-work" to="/projects">
+          View all projects <ArrowRight size={18} />
+        </Link>
+      )}
+      {selected && <Details project={selected} close={() => setSelected(null)} />}
+    </section>
+  );
+}
