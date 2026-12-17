@@ -1,17 +1,11 @@
-import { Reveal } from './Motion';
+import Chapter from './Chapter';
 import { ArrowRight } from 'lucide-react';
 import { useSite } from './Site';
 
 export default function About() {
   const copy = useSite();
   return (
-    <section id="about" className="wrap chapter">
-      <h2 className="headline">
-        <Reveal>
-          {copy.about_badge}
-          <span className="period">.</span>
-        </Reveal>
-      </h2>
+    <Chapter id="about" title={copy.about_badge}>
       <div className="bio">
         <figure>
           <img width="1080" height="1080" loading="lazy" src="/icon.jpeg" alt="Mohammed Ayaz" />
@@ -28,6 +22,6 @@ export default function About() {
           </a>
         </div>
       </div>
-    </section>
+    </Chapter>
   );
 }

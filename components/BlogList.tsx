@@ -1,3 +1,4 @@
+import Chapter from './Chapter';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowUpRight, Search, X } from 'lucide-react';
@@ -53,7 +54,6 @@ export default function BlogList() {
   const [query, setQuery] = useState(() => params.get('q') || '');
   const { hash } = useLocation();
   const article = !blogDomain && hash.startsWith('#blog/') ? hash.slice(6) : '';
-  const Heading = blogDomain ? 'h1' : 'h2';
   useEffect(() => {
     if (blogDomain) SEO.blogSubdomain();
     getBlogs().then(setPosts);
@@ -62,13 +62,9 @@ export default function BlogList() {
     (p.title + ' ' + p.summary).toLowerCase().includes(query.trim().toLowerCase()),
   );
   return (
-    <section id="blog" className={blogDomain ? 'wrap page' : 'wrap chapter'}>
+    <Chapter id="blog" title="Blog">
       <div className="blog-head">
-        <Heading className="headline">
-          <Reveal>
-            Blog<span className="period">.</span>
-          </Reveal>
-        </Heading>
+        <h3 className="mono chapter-label">{query.trim() ? 'Results' : 'Articles'}</h3>
         <label>
           <Search size={20} />
           <input
@@ -112,6 +108,6 @@ export default function BlogList() {
               : ''}
       </p>
       {article && <Reader slug={article} />}
-    </section>
+    </Chapter>
   );
 }

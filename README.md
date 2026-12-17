@@ -25,6 +25,10 @@ The first scene combines an original AI-generated landscape and cat mascot with 
 
 The [Mars surface map](https://www.solarsystemscope.com/textures/download/2k_mars.jpg) is by [Solar System Scope](https://www.solarsystemscope.com/textures/), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The shader and the still frame project, relight and recolor the map.
 
+## Section scenes
+
+`components/Chapter.tsx` keeps each title and its content in the same anchor section. The city, spaceport, ringed planet, lake and cat poses are original AI-generated illustrations. The four new cat poses are paired in two transparent WebP files and three wide backgrounds share one square WebP in `public/chapters/`. The crops and responsive framing live in `components/chapters.css`. Motion is active only near the viewport and respects reduced motion.
+
 ## Blender artwork
 
 From the project root, use Blender 4.3 with Cycles to regenerate the artwork.

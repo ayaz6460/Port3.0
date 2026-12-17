@@ -1,7 +1,7 @@
+import Chapter from './Chapter';
 import { useState, type FormEvent } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { useSite } from './Site';
-import { Reveal } from './Motion';
 
 const {
   VITE_EMAILJS_SERVICE_ID: service,
@@ -53,37 +53,38 @@ export default function Contact() {
     }
   }
   return (
-    <section id="contact" className="wrap chapter contact">
-      <div>
-        <h2 className="headline">
-          <Reveal>
-            Let’s talk<span className="period">.</span>
-          </Reveal>
-        </h2>
-        <p>{copy.contact_description}</p>
-        <a className="line-link" href={'mailto:' + email}>
-          {email} <ArrowUpRight size={17} />
-        </a>
+    <Chapter id="contact" title="Let’s talk">
+      <div className="contact">
+        <div>
+          <h3>
+            {copy.hero_cta_text}
+            <span className="period">.</span>
+          </h3>
+          <p>{copy.contact_description}</p>
+          <a className="line-link" href={'mailto:' + email}>
+            {email} <ArrowUpRight size={17} />
+          </a>
+        </div>
+        <form onSubmit={send}>
+          <input type="hidden" name="website" />
+          <label>
+            Your name
+            <input name="user_name" autoComplete="name" required minLength={2} />
+          </label>
+          <label>
+            Email address
+            <input name="user_email" type="email" autoComplete="email" required />
+          </label>
+          <label>
+            Message
+            <textarea name="message" rows={4} required minLength={10} />
+          </label>
+          <button className="pill" disabled={status === 'Sending…'}>
+            {configured ? 'Send message' : 'Open email draft'} <ArrowUpRight size={18} />
+          </button>
+          <p role="status">{status}</p>
+        </form>
       </div>
-      <form onSubmit={send}>
-        <input type="hidden" name="website" />
-        <label>
-          Your name
-          <input name="user_name" autoComplete="name" required minLength={2} />
-        </label>
-        <label>
-          Email address
-          <input name="user_email" type="email" autoComplete="email" required />
-        </label>
-        <label>
-          Message
-          <textarea name="message" rows={4} required minLength={10} />
-        </label>
-        <button className="pill" disabled={status === 'Sending…'}>
-          {configured ? 'Send message' : 'Open email draft'} <ArrowUpRight size={18} />
-        </button>
-        <p role="status">{status}</p>
-      </form>
-    </section>
+    </Chapter>
   );
 }

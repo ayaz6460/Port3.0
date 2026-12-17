@@ -1,3 +1,4 @@
+import Chapter from './Chapter';
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { ArrowUpRight, ArrowDown, X } from 'lucide-react';
 import { getProjects } from '../lib/supabase';
@@ -101,14 +102,9 @@ export default function Projects() {
     );
   }
   return (
-    <section id="work" className="wrap chapter selected">
+    <Chapter id="work" title="Work">
       <div className="section-head">
-        <h2 className="section-title">
-          <Reveal>
-            {featured.length ? 'Selected work' : 'Projects'}
-            <span className="period">.</span>
-          </Reveal>
-        </h2>
+        <h3 className="mono chapter-label">{featured.length ? 'Featured' : 'All projects'}</h3>
         {other.length > 0 && featured.length > 0 && (
           <a className="line-link" href="#more-work">
             More projects <ArrowDown size={18} />
@@ -125,6 +121,6 @@ export default function Projects() {
         </div>
       )}
       {selected && <Details project={selected} close={() => setSelected(null)} />}
-    </section>
+    </Chapter>
   );
 }

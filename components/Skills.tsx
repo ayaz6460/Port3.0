@@ -1,3 +1,4 @@
+import Chapter from './Chapter';
 import { useEffect, useState } from 'react';
 import { Reveal } from './Motion';
 import { getSkills } from '../lib/supabase';
@@ -9,12 +10,7 @@ export default function Skills() {
     getSkills().then(setSkills);
   }, []);
   return (
-    <section id="skills" className="wrap chapter">
-      <h2 className="headline">
-        <Reveal>
-          Skills<span className="period">.</span>
-        </Reveal>
-      </h2>
+    <Chapter id="skills" title="Skills">
       {skills.map(({ title, skills }, i) => (
         <div key={title} className="skill">
           <span className="mono">{String(i + 1).padStart(2, '0')}</span>
@@ -28,6 +24,6 @@ export default function Skills() {
           </ul>
         </div>
       ))}
-    </section>
+    </Chapter>
   );
 }

@@ -1,0 +1,226 @@
+.chapter {
+  scroll-margin-top: 75px;
+}
+.chapter-body {
+  padding-block: clamp(40px, 4vw, 76px) clamp(70px, 8vw, 140px);
+}
+.scene {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  height: clamp(320px, min(36vw, 55svh), 740px);
+  container-type: size;
+  background: #47140e;
+  color: var(--bone);
+
+  --travel: 0;
+  --look: 0;
+  --focus: 50%;
+  --type: 29%;
+  --cat: 69%;
+  --font: 18vw;
+}
+#about .scene,
+#blog .scene {
+  --type: 69%;
+  --cat: 30%;
+}
+#about .scene {
+  --font: 13.35vw;
+  --type: 71%;
+  --cat: 24%;
+  --focus: 12%;
+}
+#work .scene {
+  --focus: 88%;
+}
+#skills .scene {
+  --cat: 72%;
+  --focus: 86%;
+}
+#blog .scene {
+  --focus: 12%;
+}
+#skills .scene,
+#blog .scene {
+  background: #0b1922;
+}
+#contact .scene {
+  --font: 14vw;
+  --cat: 74%;
+}
+.scene-sky,
+.scene-cat,
+.scene-copy {
+  position: absolute;
+  pointer-events: none;
+  transition: translate 0.65s var(--ease);
+}
+.scene-sky {
+  top: 50%;
+  left: var(--focus);
+  width: max(100%, 310cqh);
+  aspect-ratio: 3.1;
+  translate: calc(var(--look) * -1.8vw) 0;
+  transform-origin: var(--focus) 50%;
+  transform: translate(calc(-1 * var(--focus)), calc(-50% + var(--travel) * 5%)) scale(1.13);
+}
+.scene-sky img,
+.scene-cat img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+}
+/* A single square texture holds the three wide panoramas in horizontal strips. */
+#work .scene-sky img {
+  object-position: 50% top;
+}
+#skills .scene-sky img {
+  transform: scaleX(-1);
+}
+#blog .scene-sky img {
+  object-position: 50% bottom;
+}
+#contact .scene-sky img {
+  object-position: 50% 86%;
+}
+
+.scene-copy {
+  top: 48%;
+  left: var(--type);
+  text-align: center;
+  translate: calc(var(--look) * -0.65vw) 0;
+  transform: translate(-50%, calc(-50% + var(--travel) * 22%)) perspective(1000px)
+    translateZ(calc(var(--travel) * 70px));
+}
+.scene-copy .mono {
+  letter-spacing: 0.19em;
+  font-size: clamp(10px, 1vw, 16px);
+  margin-bottom: clamp(14px, 1.6vw, 28px);
+}
+.scene-copy h1,
+.scene-copy h2 {
+  text-transform: uppercase;
+  font:
+    400 min(var(--font), 50cqh)/1.04 Anton,
+    Tight,
+    sans-serif;
+  letter-spacing: -0.018em;
+  white-space: nowrap;
+}
+.scene-cat {
+  height: min(94%, 38vw);
+  aspect-ratio: 1;
+  bottom: -1%;
+  left: var(--cat);
+  transform-origin: bottom center;
+  translate: calc(var(--look) * 2.25vw) 0;
+  transform: translateX(-50%) perspective(1000px) translateZ(calc(var(--travel) * 160px));
+}
+/* Each pair of square character portraits shares a transparent WebP. */
+.scene-cat img {
+  object-position: left;
+}
+#about .scene-cat img,
+#blog .scene-cat img {
+  object-position: right;
+}
+#contact .scene-cat img {
+  object-position: center top;
+}
+.chapter-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+}
+.chapter-label:before {
+  content: '';
+  background: var(--orange);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.chapter-body .section-head,
+.chapter-body .blog-head {
+  align-items: center;
+  margin-bottom: clamp(26px, 2.5vw, 48px);
+}
+.chapter-body .blog-head label {
+  padding-top: 0;
+}
+.chapter-body .skill:first-child {
+  border-top: none;
+  padding-top: 0;
+}
+.chapter-body .skill:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.chapter-body .contact h3 {
+  font:
+    560 clamp(34px, 4vw, 70px)/1.06 Tight,
+    sans-serif;
+  letter-spacing: -0.035em;
+}
+.chapter-body .contact form label:first-of-type {
+  padding-top: 0;
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .scene {
+    height: clamp(348px, min(118vw, 55svh), 590px);
+  }
+  .scene-copy {
+    left: 50%;
+    top: 22%;
+  }
+  .scene-copy .mono {
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    margin-bottom: 9px;
+  }
+  .scene-copy h2,
+  .scene-copy h1 {
+    font-size: min(23.5vw, 23cqh);
+  }
+  .scene-cat {
+    left: 50%;
+    height: min(63%, 88vw);
+  }
+  #work .scene {
+    --focus: 84%;
+  }
+  #about .scene {
+    --focus: 30%;
+  }
+  #skills .scene {
+    --focus: 51%;
+  }
+  #blog .scene {
+    --focus: 6%;
+  }
+  #contact .scene {
+    --focus: 62%;
+  }
+  .chapter-body .blog-head {
+    flex-direction: row;
+    gap: 12px;
+  }
+  .chapter-body .blog-head label {
+    width: 55%;
+    gap: 8px;
+  }
+  .chapter-body .blog-head input {
+    font-size: 16px;
+  }
+  .chapter-label {
+    font-size: 10px;
+    gap: 7px;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .scene {
+    height: 60svh;
+  }
+}
