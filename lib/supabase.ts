@@ -124,7 +124,8 @@ const featuredIds = [1, 2, 11, 13];
  * Fetch all projects (or only featured/non-featured)
  */
 export async function getProjects(featuredOnly = false): Promise<Project[]> {
-  const local = featuredOnly ? PROJECTS.filter(p => featuredIds.includes(p.id)) : [...PROJECTS];
+  const local = PROJECTS.map(p => ({ ...p, featured: featuredIds.includes(p.id) }))
+    .filter(p => !featuredOnly || p.featured);
   if (!supabase) return local;
   try {
     let query = supabase.from('port_projects').select('*').order('id', { ascending: true });
@@ -138,6 +139,7 @@ export async function getProjects(featuredOnly = false): Promise<Project[]> {
     return data.map(item => ({
       id: item.id,
       title: item.title,
+      featured: item.is_featured,
       description: item.description,
       tech: Array.isArray(item.tech) ? item.tech : (item.tech || '').split(',').map((t: string) => t.trim()),
       image: item.image,

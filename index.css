@@ -462,9 +462,9 @@ footer {
   gap: 8px;
 }
 .project strong,
-.bio h2,
-.skill h2,
-.post-link h2,
+.bio h3,
+.skill h3,
+.post-link h3,
 .detail-copy h2 {
   font:
     560 clamp(24px, 2.15vw, 42px)/1.12 Tight,
@@ -571,7 +571,7 @@ dialog::backdrop {
   text-align: center;
   margin-top: 14px;
 }
-.bio h2 {
+.bio h3 {
   font-size: clamp(33px, 3.6vw, 65px);
 }
 .bio p,
@@ -671,7 +671,7 @@ dialog::backdrop {
   letter-spacing: -0.025em;
   margin: 1.25em 0 0.55em;
 }
-.article h1 {
+.article .article-title {
   font-size: clamp(46px, 5.4vw, 82px);
   margin-top: 0.8em;
 }
@@ -935,8 +935,7 @@ dialog::backdrop {
     opacity: 0;
   }
   .revealed,
-  .headline,
-  .article h1 {
+  .article .article-title {
     transform-origin: 50% 100%;
     animation: unfold 0.73s var(--ease) backwards;
   }

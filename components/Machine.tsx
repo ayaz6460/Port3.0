@@ -12,7 +12,9 @@ function useTurntable(machine: RefObject<HTMLButtonElement | null>) {
   const [frame, setFrame] = useState(center);
   useEffect(() => {
     const node = machine.current!;
-    const hero = node.closest('figure')!;
+    const figure = node.closest('figure')!;
+    const reader = figure.closest('dialog');
+    const scrollRoot = reader ?? window;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const cache = new Map<number, HTMLImageElement>();
     let current = center,
@@ -76,13 +78,14 @@ function useTurntable(machine: RefObject<HTMLButtonElement | null>) {
         setFrame(center);
         return;
       }
-      const { top, height } = hero.getBoundingClientRect();
+      const { top: pageTop, height } = figure.getBoundingClientRect();
+      const top = pageTop - (reader?.getBoundingClientRect().top ?? 0);
       if (top + height < 0 || top > innerHeight) return;
       const progress = clamp((height * 0.1 - top) / (height * 0.82));
       const turn = clamp(progress / 0.36);
       const t = clamp((progress - 0.36) / 0.64);
       opening = t * t * (3 - 2 * t);
-      if (scrollY > 4) loadParts();
+      if (progress > 0) loadParts();
       target = Math.round((center - pointer * 15) * (1 - turn) + end * turn);
       for (let i = current; i !== target; i += Math.sign(target - i)) {
         const index = i + Math.sign(target - i);
@@ -116,7 +119,7 @@ function useTurntable(machine: RefObject<HTMLButtonElement | null>) {
     window.addEventListener('resize', update);
     reduced.addEventListener('change', update);
     window.addEventListener('pointermove', follow);
-    window.addEventListener('scroll', update);
+    scrollRoot.addEventListener('scroll', update);
     document.addEventListener('pointerleave', reset);
     return () => {
       active = false;
@@ -124,7 +127,7 @@ function useTurntable(machine: RefObject<HTMLButtonElement | null>) {
       window.removeEventListener('resize', update);
       reduced.removeEventListener('change', update);
       window.removeEventListener('pointermove', follow);
-      window.removeEventListener('scroll', update);
+      scrollRoot.removeEventListener('scroll', update);
       document.removeEventListener('pointerleave', reset);
     };
   }, [machine]);

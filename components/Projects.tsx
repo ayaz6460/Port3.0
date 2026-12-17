@@ -1,11 +1,8 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowUpRight, ArrowRight, X } from 'lucide-react';
+import { ArrowUpRight, ArrowDown, X } from 'lucide-react';
 import { getProjects } from '../lib/supabase';
-import { SEO } from '../lib/useSEO';
 import type { Project } from '../types';
 import { Reveal } from './Motion';
-import { Star } from './Site';
 
 const covers: Record<string, string> = {
   'AI Absence Notifier System': 'voice',
@@ -74,59 +71,58 @@ function Details({ project, close }: { project: Project; close: () => void }) {
   );
 }
 
-export default function Projects({ featured = false }: { featured?: boolean }) {
+export default function Projects() {
   const [list, setList] = useState<Project[]>([]);
   const [selected, setSelected] = useState<Project | null>(null);
   useEffect(() => {
-    if (!featured) SEO.projects();
-    getProjects(featured).then(setList);
-  }, [featured]);
+    getProjects().then(setList);
+  }, []);
+  const featured = list.filter((p) => p.featured && (p.image || covers[p.title])).slice(0, 4);
+  const other = list.filter((p) => !featured.includes(p));
 
+  function projectButton(p: Project, index: number, withCover: boolean) {
+    return (
+      <button className="project" key={p.id} onClick={() => setSelected(p)}>
+        {withCover ? (
+          <Artwork project={p} />
+        ) : (
+          <span className="mono">{String(index + 1).padStart(2, '0')}</span>
+        )}
+        <span className="project-info">
+          <strong>
+            <Reveal>{p.title}</Reveal>
+          </strong>
+          <span className="mono">{p.tech.slice(0, 3).join(' / ')}</span>
+        </span>
+        <span className="round">
+          <ArrowUpRight size={21} />
+        </span>
+      </button>
+    );
+  }
   return (
-    <section id="work" className={'wrap page ' + (featured ? 'selected' : 'archive')}>
-      {featured ? (
-        <div className="section-head">
-          <h2 className="section-title">
-            <Reveal>
-              Selected work<span className="period">.</span>
-            </Reveal>
-          </h2>
-          <Link className="line-link" to="/projects">
-            All projects <ArrowUpRight size={18} />
-          </Link>
-        </div>
-      ) : (
-        <>
-          <Star />
-          <h1 className="headline">
-            All projects<span className="period">.</span>
-          </h1>
-        </>
-      )}
-      <div className={featured ? 'project-grid' : 'project-list'}>
-        {(featured ? list.slice(0, 4) : list).map((p, i) => (
-          <button className="project" key={p.id} onClick={() => setSelected(p)}>
-            {featured ? (
-              <Artwork project={p} />
-            ) : (
-              <span className="mono">{String(i + 1).padStart(2, '0')}</span>
-            )}
-            <span className="project-info">
-              <strong>
-                <Reveal>{p.title}</Reveal>
-              </strong>
-              <span className="mono">{p.tech.slice(0, 3).join(' / ')}</span>
-            </span>
-            <span className="round">
-              <ArrowUpRight size={21} />
-            </span>
-          </button>
-        ))}
+    <section id="work" className="wrap chapter selected">
+      <div className="section-head">
+        <h2 className="section-title">
+          <Reveal>
+            {featured.length ? 'Selected work' : 'Projects'}
+            <span className="period">.</span>
+          </Reveal>
+        </h2>
+        {other.length > 0 && featured.length > 0 && (
+          <a className="line-link" href="#more-work">
+            More projects <ArrowDown size={18} />
+          </a>
+        )}
       </div>
-      {featured && (
-        <Link className="pill all-work" to="/projects">
-          View all projects <ArrowRight size={18} />
-        </Link>
+      {featured.length > 0 && (
+        <div className="project-grid">{featured.map((p, i) => projectButton(p, i, true))}</div>
+      )}
+      {other.length > 0 && (
+        <div className="project-list" id="more-work">
+          {featured.length > 0 && <h3 className="mono">More projects</h3>}
+          {other.map((p, i) => projectButton(p, i + featured.length, false))}
+        </div>
       )}
       {selected && <Details project={selected} close={() => setSelected(null)} />}
     </section>

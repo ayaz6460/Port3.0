@@ -7,8 +7,18 @@ import { SEO } from '../lib/useSEO';
 import Machine from './Machine';
 import { blogDomain } from './Site';
 
-export default function BlogPost() {
-  const { slug } = useParams();
+function decodeSlug(segment: string) {
+  try {
+    return decodeURIComponent(segment);
+  } catch {
+    return segment;
+  }
+}
+
+export default function BlogPost({ articleSlug }: { articleSlug?: string }) {
+  const { slug: routeSlug } = useParams();
+  const slug = articleSlug ? decodeSlug(articleSlug) : routeSlug;
+  const Heading = articleSlug ? 'h2' : 'h1';
   const [post, setPost] = useState<BlogPostData | null>();
   const [label, setLabel] = useState('Share');
   useEffect(() => {
@@ -16,7 +26,7 @@ export default function BlogPost() {
     getBlogPostBySlug(slug!).then((data) => {
       if (!active) return;
       setPost(data);
-      if (data) (blogDomain ? SEO.blogSubdomainPost : SEO.blogPost)(data);
+      if (data && blogDomain) SEO.blogSubdomainPost(data);
     });
     return () => {
       active = false;
@@ -35,12 +45,14 @@ export default function BlogPost() {
   }
   return (
     <article className="page wrap article">
-      <Link className="line-link" to={blogDomain ? '/' : '/blog'}>
-        <ArrowLeft size={16} /> All articles
-      </Link>
+      {blogDomain && (
+        <Link className="line-link" to="/">
+          <ArrowLeft size={16} /> All articles
+        </Link>
+      )}
       {post ? (
         <>
-          <h1>{post.title}</h1>
+          <Heading className="article-title">{post.title}</Heading>
           <div className="byline mono">
             Mohammed Ayaz{' '}
             {post.created_at &&

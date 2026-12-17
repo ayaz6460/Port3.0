@@ -1,6 +1,5 @@
 import { ArrowDownRight, ArrowUpRight, ChevronsDown } from 'lucide-react';
 import { useEffect, useLayoutEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
 import { clamp, Words } from './Motion';
 import { Socials, useSite } from './Site';
 import { SEO } from '../lib/useSEO';
@@ -129,7 +128,7 @@ export default function Hero() {
   useEffect(SEO.home, []);
   const ref = useFlight();
   return (
-    <section className="launch" ref={ref}>
+    <section className="launch" id="home" ref={ref}>
       <div className="flight">
         <div className="launch-frame">
           <div className="picture">
@@ -154,11 +153,11 @@ export default function Hero() {
                 </h1>
               </div>
               <img
-                className="explorer"
-                width="1024"
-                height="1536"
-                src="/launch/ayaz.webp"
-                alt=""
+                className="mascot"
+                width="1122"
+                height="1402"
+                src="/launch/mascot.webp"
+                alt="A fluffy black cat in orange headphones and an Ayaz hoodie waves hello."
                 fetchPriority="high"
               />
             </div>
@@ -225,9 +224,9 @@ export default function Hero() {
             </a>
           </p>
           <div className="actions">
-            <Link to="/about" className="line-link">
+            <a href="#about" className="line-link">
               About me <ArrowUpRight size={18} />
-            </Link>
+            </a>
             <Socials icons />
           </div>
         </div>

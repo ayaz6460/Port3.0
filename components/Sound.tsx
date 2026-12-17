@@ -25,13 +25,6 @@ function createScore() {
 
 export default function Sound() {
   const score = useRef<ReturnType<typeof createScore> | null>(null);
-  const [pinned, setPinned] = useState(false);
-  useEffect(() => {
-    const header = document.querySelector('.masthead')!;
-    const observer = new IntersectionObserver(([entry]) => setPinned(!entry.isIntersecting));
-    observer.observe(header);
-    return () => observer.disconnect();
-  }, []);
   const [playing, setPlaying] = useState(false);
   useEffect(
     () => () => {
@@ -67,7 +60,7 @@ export default function Sound() {
       type="button"
       aria-pressed={playing}
       aria-label="Ambient sound"
-      className={pinned && playing ? 'sound mono pinned' : 'sound mono'}
+      className="sound mono"
       onClick={toggle}
     >
       <span aria-hidden="true">

@@ -1,27 +1,51 @@
 import { useEffect, useState } from 'react';
-import { Link, NavLink, useLocation } from 'react-router-dom';
 import Sound from './Sound';
 import { ArrowUpRight, Menu, X } from 'lucide-react';
-import { blogDomain, PortfolioLink } from './Site';
+import { blogDomain } from './Site';
 
-const pages = [
-  ['Home', '/'],
-  ['Work', '/projects'],
-  ['About', '/about'],
-  ['Skills', '/skills'],
-  ['Blog', '/blog'],
-];
+const pages = ['Home', 'Work', 'About', 'Skills', 'Blog'];
+function destination(id: string) {
+  if (!blogDomain) return '#' + id;
+  return id === 'blog' ? '/' : 'https://iamayaz.me/#' + id;
+}
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
-  const location = useLocation();
+  const [section, setSection] = useState(blogDomain ? 'blog' : 'home');
+  const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
-    setOpen(false);
-  }, [location]);
-
+    if (blogDomain) return;
+    const sections = Array.from(document.querySelectorAll('main > section[id]'));
+    let raf = 0;
+    function update() {
+      raf = 0;
+      let active = 'home';
+      for (const item of sections) {
+        if (item.getBoundingClientRect().top > innerHeight * 0.33) break;
+        active = item.id;
+      }
+      if (scrollY + innerHeight >= document.documentElement.scrollHeight - 2) active = 'contact';
+      setSection(active);
+      setScrolled(scrollY > 80);
+    }
+    function schedule() {
+      if (!raf) raf = requestAnimationFrame(update);
+    }
+    update();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+    };
+  }, []);
   return (
     <header
-      className="masthead wrap"
+      className={'masthead wrap' + (scrolled ? ' scrolled' : '') + (open ? ' expanded' : '')}
+      onClick={(event) => {
+        if ((event.target as Element).closest('a')) setOpen(false);
+      }}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
       }}
@@ -32,14 +56,13 @@ export default function Navbar() {
         }
       }}
     >
-      <PortfolioLink path="/" className="logo">
+      <a href={destination('home')} className="logo">
         <img width="66" height="34" src="/mark.svg" alt="Mohammed Ayaz, home" />
-      </PortfolioLink>
-
-      {!blogDomain && location.pathname === '/' && <Sound />}
-      <PortfolioLink path="/contact" className="pill talk">
+      </a>
+      {!blogDomain && <Sound />}
+      <a href={destination('contact')} className="pill talk">
         Let’s talk <ArrowUpRight size={18} />
-      </PortfolioLink>
+      </a>
       <button
         className="menu"
         aria-label={open ? 'Close menu' : 'Open menu'}
@@ -50,23 +73,14 @@ export default function Navbar() {
         {open ? <X /> : <Menu />}
       </button>
       <nav id="nav" className={open ? 'open' : ''} aria-label="Main">
-        {pages.map(([name, url]) =>
-          blogDomain ? (
-            name === 'Blog' ? (
-              <Link key={name} aria-current="page" to="/">
-                {name}
-              </Link>
-            ) : (
-              <PortfolioLink key={name} path={url}>
-                {name}
-              </PortfolioLink>
-            )
-          ) : (
-            <NavLink key={name} to={url}>
+        {pages.map((name) => {
+          const id = name.toLowerCase();
+          return (
+            <a key={id} aria-current={id === section ? 'location' : undefined} href={destination(id)}>
               {name}
-            </NavLink>
-          ),
-        )}
+            </a>
+          );
+        })}
       </nav>
     </header>
   );

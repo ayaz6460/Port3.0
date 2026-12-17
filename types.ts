@@ -7,6 +7,7 @@ export interface Project {
   liveLink?: string;
   githubLink?: string;
   image: string;
+  featured?: boolean;
 }
 
 export interface SkillCategory {

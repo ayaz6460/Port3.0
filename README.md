@@ -8,6 +8,10 @@ Use Node.js 22 or newer. Install from the lockfile with `npm ci`, then run `npm 
 
 Run `npx tsc --noEmit` to check types and `npm run build` to create the production site in `dist/`. Run `npm run preview` to serve that build locally. The Vercel rewrites support direct links to the React routes and the URL Snake game.
 
+## Single-page navigation
+
+Work, about, skills, blog and contact are sections of the homepage. Existing page URLs point to their corresponding anchors. Project details and individual articles open in dialogs. Article links use `/#blog/<slug>`. The dedicated blog subdomain, admin and URL Snake keep their own routes.
+
 ## Content
 
 - `constants.tsx` holds local projects, skills and social links. The featured project IDs are in `lib/supabase.ts`.
@@ -17,7 +21,7 @@ Run `npx tsc --noEmit` to check types and `npm run build` to create the producti
 
 ## Launch sequence
 
-The first scene combines an original AI-generated landscape and astronaut with live typography. `components/Hero.tsx` maps native scroll position to camera movement, the MA aperture and the bio reveal. `Mars.tsx` renders a textured sphere in WebGL. The still frame replaces it when WebGL is unavailable or reduced motion is enabled. The optional soundtrack is synthesized locally with Web Audio and starts only on request.
+The first scene combines an original AI-generated landscape and cat mascot with live typography. `components/Hero.tsx` maps native scroll position to camera movement, the MA aperture and the bio reveal. `Mars.tsx` renders a textured sphere in WebGL. The still frame replaces it when WebGL is unavailable or reduced motion is enabled. The optional soundtrack is synthesized locally with Web Audio and starts only on request.
 
 The [Mars surface map](https://www.solarsystemscope.com/textures/download/2k_mars.jpg) is by [Solar System Scope](https://www.solarsystemscope.com/textures/), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The shader and the still frame project, relight and recolor the map.
 

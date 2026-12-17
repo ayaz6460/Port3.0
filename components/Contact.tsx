@@ -1,7 +1,7 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { ArrowUpRight } from 'lucide-react';
-import { useSite, Star } from './Site';
-import { SEO } from '../lib/useSEO';
+import { useSite } from './Site';
+import { Reveal } from './Motion';
 
 const {
   VITE_EMAILJS_SERVICE_ID: service,
@@ -14,7 +14,6 @@ export default function Contact() {
   const copy = useSite();
   const [status, setStatus] = useState('');
   const email = copy.social_email || copy.contact_email_href.replace(/^mailto:/, '');
-  useEffect(SEO.contact, []);
   async function send(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
@@ -54,12 +53,13 @@ export default function Contact() {
     }
   }
   return (
-    <section className="wrap page contact">
+    <section id="contact" className="wrap chapter contact">
       <div>
-        <Star />
-        <h1 className="headline">
-          Let’s talk<span className="period">.</span>
-        </h1>
+        <h2 className="headline">
+          <Reveal>
+            Let’s talk<span className="period">.</span>
+          </Reveal>
+        </h2>
         <p>{copy.contact_description}</p>
         <a className="line-link" href={'mailto:' + email}>
           {email} <ArrowUpRight size={17} />
