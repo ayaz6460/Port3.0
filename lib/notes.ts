@@ -8,13 +8,13 @@ export const notes = [
     image: '',
     published: true,
     created_at: '',
-    content: `Move your pointer from one edge of this page’s [home screen](/) to the other. Watch the left edge of the keyboard. It moves almost twice as far as the left edge of the monitor.
+    content: `Move your pointer from one side of this page to the other. Watch the left edge of the keyboard. It moves almost twice as far as the left edge of the monitor.
 
 That shift is a useful cue for depth. The keyboard sits closer to the camera, so even a small turn changes its position against the case.
 
 ## A camera on a short arc
 
-The computer is a Blender model. The camera looks down at the keys from 18 degrees above the desk. It travels in a short arc around the computer, taking 33 pictures. Each picture captures a different view of the vents, the cable and the glass.
+I built the computer for an earlier version of my portfolio in Blender. The camera looks down at the keys from 18 degrees above the desk. It travels in a short arc around the computer, taking 33 pictures. Each picture captures a different view of the vents, the cable and the glass.
 
 The browser starts with the middle picture and requests nearby views as you move. If you have reduced motion enabled, it stays with that first picture.
 

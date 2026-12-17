@@ -4,6 +4,7 @@ import { useParams, Link } from 'react-router-dom';
 import { ArrowLeft, Share2 } from 'lucide-react';
 import { getBlogPostBySlug, type BlogPostData } from '../lib/supabase';
 import { SEO } from '../lib/useSEO';
+import Machine from './Machine';
 import { blogDomain } from './Site';
 
 export default function BlogPost() {
@@ -46,6 +47,11 @@ export default function BlogPost() {
               ' / ' + new Date(post.created_at).toLocaleDateString('en-GB', { dateStyle: 'medium' })}
           </div>
           {post.image && <img src={post.image} alt="" />}
+          {post.id === -1 && post.slug === 'retro-computer' && (
+            <figure className="turntable">
+              <Machine />
+            </figure>
+          )}
           <Markdown>{post.content}</Markdown>
           <button onClick={share} className="pill">
             {label}

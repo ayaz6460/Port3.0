@@ -12,8 +12,7 @@ function useTurntable(machine: RefObject<HTMLButtonElement | null>) {
   const [frame, setFrame] = useState(center);
   useEffect(() => {
     const node = machine.current!;
-    const hero = node.closest('.hero')!;
-    const identity = hero.querySelector<HTMLElement>('.identity')!;
+    const hero = node.closest('figure')!;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const cache = new Map<number, HTMLImageElement>();
     let current = center,
@@ -77,14 +76,9 @@ function useTurntable(machine: RefObject<HTMLButtonElement | null>) {
         setFrame(center);
         return;
       }
-      if (hero.getBoundingClientRect().bottom < 0) return;
-      const mobile = innerWidth <= 760;
-      const distance = mobile ? identity.offsetHeight : 0;
-      const start = mobile ? distance * 0.45 : 0;
-      const travel = mobile
-        ? distance + innerHeight * 0.26
-        : Math.min(innerHeight * 0.9, identity.offsetHeight + innerHeight * 0.38, 920);
-      const progress = clamp((scrollY - start) / travel);
+      const { top, height } = hero.getBoundingClientRect();
+      if (top + height < 0 || top > innerHeight) return;
+      const progress = clamp((height * 0.1 - top) / (height * 0.82));
       const turn = clamp(progress / 0.36);
       const t = clamp((progress - 0.36) / 0.64);
       opening = t * t * (3 - 2 * t);

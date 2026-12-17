@@ -1,119 +1,236 @@
-import { ArrowDown, ArrowUpRight, Globe2 } from 'lucide-react';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { clamp, Reveal, useScrollEffect, Words } from './Motion';
+import { ArrowDownRight, ArrowUpRight, ChevronsDown } from 'lucide-react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { Star, Socials, useSite } from './Site';
-import Machine from './Machine';
+import { clamp, Words } from './Motion';
+import { Socials, useSite } from './Site';
 import { SEO } from '../lib/useSEO';
+import Mars from './Mars';
+import { starfield } from './starfield';
 
-const clock = new Intl.DateTimeFormat('en-GB', {
-  timeZone: 'Asia/Kolkata',
-  hour: '2-digit',
-  minute: '2-digit',
-  second: '2-digit',
-});
-function Time() {
-  const [time, setTime] = useState(() => clock.format(new Date()));
-  useEffect(() => {
-    const id = setInterval(() => setTime(clock.format(new Date())), 1000);
-    return () => clearInterval(id);
-  }, []);
-  return (
-    <span className="location">
-      <Globe2 size={17} /> India <i>/</i> {time} IST
-    </span>
-  );
+import './launch.css';
+
+function smooth(start: number, stop: number, value: number) {
+  const t = clamp((value - start) / (stop - start));
+  return t * t * (3 - 2 * t);
 }
 
-function titleCase(name: string) {
-  return name === name.toUpperCase() ? name.charAt(0) + name.slice(1).toLowerCase() : name;
+// The negative space around the MA monogram forms a moving aperture.
+// Start inside the left stem, then pull back to the centre of the whole mark.
+function useFlight() {
+  const root = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const scene = root.current!;
+    const stage = scene.querySelector<HTMLElement>('.launch-frame')!;
+    const mask = scene.querySelector<SVGPathElement>('.aperture path')!;
+    const controls = scene.querySelector<HTMLElement>('.flight-controls')!;
+    const story = scene.querySelector<HTMLElement>('.manifest')!;
+    const stars = starfield(scene.querySelector<HTMLCanvasElement>('.stars')!);
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    let frame = 0,
+      time = 0,
+      goal = 0,
+      progress = 0;
+    let px = 0,
+      py = 0,
+      x = 0,
+      y = 0;
+    let width = 0,
+      height = 0,
+      length = 0;
+    const set = (key: string, value: number) => scene.style.setProperty('--' + key, value.toFixed(5));
+    function paint() {
+      const p = progress;
+      const pull = smooth(0.055, 0.47, p);
+      const settle = smooth(0.51, 0.83, p);
+      const scale = Math.min(width * 0.0106, height * 0.022) * Math.pow(2, -settle);
+      const size = scale * Math.pow(Math.max(width, height) / (3.5 * scale), 1 - pull);
+      const cx = 8.6 + 22.9 * smooth(0.24, 0.47, p);
+      mask.setAttribute(
+        'transform',
+        'matrix(' +
+          [size, 0, 0, size, width / 2 - size * cx, height * (0.5 - settle * 0.46) - size * 17].join(' ') +
+          ')',
+      );
+      const approach = smooth(0, 0.35, p);
+      set('approach', approach);
+      set('titles', 1 - smooth(0.03, 0.235, p));
+      set('chrome', 1 - smooth(0.01, 0.115, p));
+      set('flare', smooth(0.36, 0.47, p));
+      set('picture', 1 - smooth(0.71, 0.815, p));
+      set('stars', smooth(0.46, 0.56, p));
+      stars(clamp((p - 0.46) / 0.54), width, height);
+      set('look-x', x * (1 - approach));
+      set('look-y', y * (1 - approach));
+      set('arrive', smooth(0.57, 0.78, p));
+      set('read', smooth(0.74, 0.987, p));
+      controls.inert = p > 0.11;
+    }
+    function step(now: number) {
+      frame = 0;
+      const ease = 1 - Math.exp(-Math.min(now - time, 50) / 65);
+      time = now;
+      const move = (a: number, b: number) => (Math.abs(b - a) < 0.0001 ? b : a + (b - a) * ease);
+      progress = move(progress, goal);
+      x = move(x, px);
+      y = move(y, py);
+      paint();
+      if (progress !== goal || x !== px || y !== py) schedule();
+    }
+    function schedule() {
+      if (!frame && !reduced.matches) frame = requestAnimationFrame(step);
+    }
+    function scroll() {
+      if (reduced.matches) return;
+      const next = clamp(scrollY / length);
+      if (next !== goal) {
+        goal = next;
+        schedule();
+      }
+    }
+    function measure() {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      width = stage.clientWidth;
+      height = stage.clientHeight;
+      length = Math.max(1, story.offsetTop);
+      if (reduced.matches) {
+        scene.removeAttribute('style');
+        controls.inert = false;
+        return;
+      }
+      progress = goal = clamp(scrollY / length);
+      paint();
+    }
+    function look(e: PointerEvent) {
+      if (e.pointerType !== 'mouse' || goal > 0.35 || reduced.matches) return;
+      px = e.clientX / width - 0.5;
+      py = e.clientY / height - 0.5;
+      schedule();
+    }
+    const resize = new ResizeObserver(measure);
+    resize.observe(stage);
+    measure();
+    window.addEventListener('scroll', scroll, { passive: true });
+    window.addEventListener('pointermove', look);
+    reduced.addEventListener('change', measure);
+    return () => {
+      resize.disconnect();
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', scroll);
+      window.removeEventListener('pointermove', look);
+      reduced.removeEventListener('change', measure);
+    };
+  }, []);
+  return root;
 }
 
 export default function Hero() {
   const copy = useSite();
   useEffect(SEO.home, []);
-  const hero = useRef<HTMLElement>(null);
-  const story = useRef<HTMLParagraphElement>(null);
-  const rail = useRef<HTMLDivElement>(null);
-  const update = useCallback(() => {
-    const scene = hero.current;
-    const text = story.current;
-    if (!scene || !text || !rail.current) return;
-    const { top, height } = text.getBoundingClientRect();
-    const distance = innerHeight * (innerWidth <= 760 ? 0.32 : 0.44);
-    const progress = clamp((innerHeight * 0.84 - top) / Math.max(distance, height));
-    // On short phones the prompt starts below the fold. Keep it available until the computer pins.
-    const prompt = clamp((rail.current.getBoundingClientRect().top + 26) / 54);
-    text.style.setProperty('--read', String(progress));
-    scene.style.setProperty('--prompt', String(prompt));
-    scene.style.setProperty('--hint', String(clamp(1 - scrollY / 140)));
-    scene.classList.toggle('past-hint', prompt === 0);
-  }, []);
-  const reset = useCallback(() => {
-    story.current?.style.removeProperty('--read');
-    hero.current?.style.removeProperty('--hint');
-    hero.current?.style.removeProperty('--prompt');
-    hero.current?.classList.remove('past-hint');
-  }, []);
-  useScrollEffect(update, reset);
+  const ref = useFlight();
   return (
-    <section className="hero wrap" ref={hero}>
-      <div className="identity">
-        <div className="availability mono">
-          <span />
-          {copy.availability}
-        </div>
-        <h1>
-          <Reveal>{titleCase(copy.hero_title_first)}</Reveal>{' '}
-          <Reveal>
-            {titleCase(copy.hero_title_last)}
-            <span className="period">.</span>
-          </Reveal>
-        </h1>
-        <p className="job">{copy.hero_badge}</p>
-        <p className="roles">
-          Founder of{' '}
-          <a href={copy.hero_founder_url} target="_blank" rel="noreferrer">
-            {copy.hero_founder_text.split('— ').pop()}
-            <ArrowUpRight />
-          </a>{' '}
-          &amp; co-founder of{' '}
-          <a href={copy.hero_cofounder_url} target="_blank" rel="noreferrer">
-            {copy.hero_cofounder_text.split('— ').pop()}
-            <ArrowUpRight />
-          </a>
-        </p>
-        <div className="actions">
-          <a className="pill" href="#work">
-            View work <ArrowDown size={18} />
-          </a>
-          <Socials icons />
+    <section className="launch" ref={ref}>
+      <div className="flight">
+        <div className="launch-frame">
+          <div className="picture">
+            <div className="depth">
+              <img
+                className="horizon"
+                width="1672"
+                height="941"
+                src="/launch/horizon.webp"
+                alt=""
+                fetchPriority="high"
+              />
+              <div className="billing">
+                <p className="mono">{copy.hero_badge}</p>
+                <h1>
+                  <span>
+                    <b>{copy.hero_title_first}</b>
+                  </span>{' '}
+                  <span>
+                    <b>{copy.hero_title_last}</b>
+                  </span>
+                </h1>
+              </div>
+              <img
+                className="explorer"
+                width="1024"
+                height="1536"
+                src="/launch/ayaz.webp"
+                alt=""
+                fetchPriority="high"
+              />
+            </div>
+            <div className="ash" aria-hidden="true">
+              {Array.from({ length: 38 }, (_, i) => (
+                <i
+                  key={i}
+                  style={{
+                    left: ((i * 31.79) % 100) + '%',
+                    top: 36 + ((i * 47.3) % 68) + '%',
+                    animationDelay: -i * 0.71 + 's',
+                    animationDuration: 6 + (i % 7) + 's',
+                  }}
+                />
+              ))}
+            </div>
+            <svg className="aperture" width="100%" height="100%" aria-hidden="true">
+              <path
+                fillRule="evenodd"
+                d="M-500 -500H500V500H-500Z M0 32 9 2h8l3 15L31 2h8L30 32h-8l5-16-10 13h-2l-3-13-4 16zm32 0L51 2h9l3 30h-8l-.4-5H44l-3 5zm16-12h6.1l-.6-9z"
+              />
+            </svg>
+          </div>
+          <canvas className="stars" aria-hidden="true" />
+          <div className="flight-controls">
+            <a href="#intro" className="explore mono">
+              <span>
+                <ChevronsDown size={20} />
+              </span>{' '}
+              Scroll to explore
+            </a>
+            <a href="#work" className="skip mono">
+              View work <ArrowDownRight size={18} />
+            </a>
+          </div>
         </div>
       </div>
-      <div className="machine-rail" ref={rail}>
-        <div className="machine-stage">
-          <Machine />
+      <div className="manifest" id="intro">
+        <Mars />
+        <div className="wrap">
+          <div className="availability mono">
+            <span />
+            {copy.availability}
+          </div>
+          <h2>
+            <span>Full-stack</span>{' '}
+            <span>
+              &amp; mobile<span className="period">.</span>
+            </span>
+          </h2>
+          <p className="statement">
+            <Words text={copy.hero_description} />
+          </p>
+          <p className="roles">
+            Founder of{' '}
+            <a href={copy.hero_founder_url} target="_blank" rel="noreferrer">
+              {copy.hero_founder_text.split('— ').pop()}
+              <ArrowUpRight />
+            </a>{' '}
+            &amp; co-founder of{' '}
+            <a href={copy.hero_cofounder_url} target="_blank" rel="noreferrer">
+              {copy.hero_cofounder_text.split('— ').pop()}
+              <ArrowUpRight />
+            </a>
+          </p>
+          <div className="actions">
+            <Link to="/about" className="line-link">
+              About me <ArrowUpRight size={18} />
+            </Link>
+            <Socials icons />
+          </div>
         </div>
-      </div>
-      <div className="hero-base mono">
-        <a href="#intro">
-          <span className="round">
-            <ArrowDown size={16} />
-          </span>
-          Scroll to explore
-        </a>
-        <Time />
-      </div>
-      <div className="story" id="intro">
-        <div className="story-label mono">
-          <Star /> What I do
-        </div>
-        <p ref={story}>
-          <Words text={copy.hero_description} />
-        </p>
-        <Link className="line-link" to="/about">
-          More about me <ArrowUpRight size={18} />
-        </Link>
       </div>
     </section>
   );

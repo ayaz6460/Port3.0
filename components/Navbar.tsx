@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
+import Sound from './Sound';
 import { ArrowUpRight, Menu, X } from 'lucide-react';
 import { blogDomain, PortfolioLink } from './Site';
 
@@ -35,6 +36,7 @@ export default function Navbar() {
         <img width="66" height="34" src="/mark.svg" alt="Mohammed Ayaz, home" />
       </PortfolioLink>
 
+      {!blogDomain && location.pathname === '/' && <Sound />}
       <PortfolioLink path="/contact" className="pill talk">
         Let’s talk <ArrowUpRight size={18} />
       </PortfolioLink>

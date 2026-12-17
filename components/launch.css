@@ -1,0 +1,566 @@
+@import '@fontsource/anton/latin-400.css';
+
+body:has(.masthead) {
+  --space: #0b0b0b;
+  --bone: #fffaec;
+  --ink: var(--bone);
+  --paper: var(--space);
+  --line: #383836;
+  --muted: #bdbab3;
+  color: var(--ink);
+  background: var(--space);
+}
+.masthead .logo img {
+  filter: brightness(0) invert(1);
+}
+body:has(.masthead) .pill {
+  color: var(--space);
+}
+body:has(.masthead) footer {
+  background: var(--space);
+  color: var(--bone);
+  border-top: 1px solid var(--line);
+}
+.credits .round:hover {
+  color: var(--space);
+  background: var(--bone);
+}
+.bio figcaption {
+  color: #171715;
+}
+.article pre {
+  background: #252524;
+}
+.stars {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: var(--stars, 0);
+}
+.masthead:has(+ main .launch) {
+  position: absolute;
+  top: 0;
+  inset-inline: 0;
+  width: 91%;
+  max-width: none;
+  border: 0;
+  color: var(--bone);
+}
+
+.masthead:has(+ main .launch) .talk {
+  color: var(--space);
+  background: var(--bone);
+}
+.masthead:has(+ main .launch) .talk:hover {
+  background: var(--space);
+  color: var(--bone);
+}
+.masthead:has(+ main .launch) [aria-current]::before {
+  background: currentColor;
+}
+.masthead:has(+ main .launch) nav a:hover {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+main:has(.launch) {
+  overflow: clip;
+  animation: none;
+}
+.launch {
+  position: relative;
+  color: var(--bone);
+  --chrome: 1;
+  --approach: 0;
+  --look-x: 0;
+  --look-y: 0;
+  --gutter: 4.5vw;
+  --bottom: 5svh;
+}
+.flight {
+  height: 335svh;
+}
+.launch-frame {
+  height: 100svh;
+  position: sticky;
+  top: 0;
+  overflow: hidden;
+}
+.picture,
+.depth,
+.ash,
+.aperture,
+.picture::after {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.picture {
+  isolation: isolate;
+  opacity: var(--picture, 1);
+  background: #c63409;
+}
+.picture::after {
+  content: '';
+  background: var(--orange);
+  opacity: var(--flare, 0);
+}
+.aperture {
+  z-index: 1;
+  fill: var(--space);
+}
+.depth {
+  perspective: 100svh;
+  perspective-origin: 50% 56%;
+  transform-style: preserve-3d;
+}
+.horizon {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center bottom;
+  transform: translate3d(calc(var(--look-x) * -0.55vw), -4%, calc(-50svh + 21svh * var(--approach)))
+    scale(1.65);
+}
+.billing {
+  position: absolute;
+  text-align: center;
+  width: 100%;
+  top: 19svh;
+  transform: translate3d(
+    calc(var(--look-x) * -1vw),
+    calc(-32svh * var(--approach)),
+    calc(50svh * var(--approach))
+  );
+  opacity: var(--titles, 1);
+}
+.billing h1,
+.manifest h2,
+.launch + .selected .section-title,
+.footer-title,
+.headline {
+  text-transform: uppercase;
+  font-family: Anton, Tight, sans-serif;
+  font-weight: 400;
+  letter-spacing: -0.018em;
+  line-height: 1.04;
+}
+.billing h1 {
+  font-size: min(13.75vw, 26svh);
+  white-space: nowrap;
+}
+.billing p {
+  font-size: clamp(11px, 1vw, 16px);
+  letter-spacing: 0.19em;
+  margin-bottom: 2.8svh;
+}
+.explorer {
+  position: absolute;
+  width: 70svh;
+  max-width: none;
+  left: 50%;
+  top: 43svh;
+  transform-origin: 50% 0;
+  transform: translate3d(
+      calc(-50% + var(--look-x) * 1.9vw),
+      calc(var(--look-y) * 1.8svh + var(--approach) * 12svh),
+      calc(20svh + var(--approach) * 32svh)
+    )
+    scale(0.8);
+}
+.ash i {
+  position: absolute;
+  width: 3px;
+  height: 2px;
+  background: #ffdf80;
+  border-radius: 100%;
+  box-shadow: 0 0 6px #ff7400;
+  animation: ember 9s linear infinite;
+}
+.ash i:nth-child(3n) {
+  width: 5px;
+  height: 2px;
+}
+.ash i:nth-child(4n) {
+  filter: blur(2px);
+}
+@keyframes ember {
+  0% {
+    opacity: 0;
+    transform: translate3d(-4vw, 11svh, 0);
+  }
+  28% {
+    opacity: 0.8;
+  }
+  74% {
+    opacity: 0.4;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(6vw, -21svh, 0) rotate(130deg);
+  }
+}
+.flight-controls {
+  position: absolute;
+  bottom: var(--bottom);
+  opacity: var(--chrome);
+  z-index: 2;
+  color: white;
+}
+.flight-controls {
+  inset-inline: var(--gutter);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.flight-controls a,
+.sound {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  pointer-events: auto;
+}
+.flight-controls a,
+.sound.mono {
+  font-size: clamp(11px, 0.86vw, 14px);
+  letter-spacing: 0.09em;
+}
+.explore {
+  white-space: nowrap;
+}
+.explore span {
+  width: 40px;
+  height: 40px;
+  border: 1px solid #fffaec94;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+.flight-controls a {
+  text-shadow:
+    0 1px 4px #160700,
+    0 0 12px #160700;
+}
+.explore svg {
+  animation: guide 2s infinite;
+}
+.skip svg {
+  transition: transform 0.25s;
+}
+.skip:hover svg {
+  transform: translate(3px, 3px);
+}
+@keyframes guide {
+  50% {
+    transform: translateY(3px);
+  }
+}
+.sound {
+  margin-left: auto;
+  margin-right: 2vw;
+  gap: 10px;
+}
+.sound.mono {
+  font-size: 11px;
+}
+.sound span:first-child {
+  height: 23px;
+  display: flex;
+  align-items: center;
+  gap: 2.5px;
+}
+.sound i {
+  background: currentColor;
+  width: 2px;
+  transform: scaleY(0.7);
+}
+.masthead .sound.pinned {
+  position: fixed;
+  right: 3vw;
+  top: 3svh;
+  z-index: 4;
+  padding: 0 15px;
+  margin: 0;
+  background: #151515;
+  color: var(--bone);
+  border-radius: 100px;
+}
+.sound[aria-pressed='true'] i {
+  animation: play 0.7s ease-in-out infinite alternate;
+}
+@keyframes play {
+  from {
+    transform: scaleY(0.25);
+  }
+  to {
+    transform: scaleY(1.2);
+  }
+}
+.manifest {
+  margin-top: -100svh;
+  position: relative;
+  min-height: 100svh;
+  padding-block: 10svh;
+  display: grid;
+  align-items: center;
+  opacity: var(--arrive, 1);
+}
+.manifest .wrap {
+  position: relative;
+}
+.manifest h2 {
+  font-size: min(9.35vw, 16svh, 170px);
+  line-height: 1.03;
+}
+.manifest h2 > span {
+  display: block;
+  transform-origin: left bottom;
+  transform: perspective(800px) rotateX(calc((1 - var(--arrive, 1)) * 65deg));
+}
+.manifest .availability {
+  margin: 0 0 34px;
+}
+.statement {
+  width: min(45%, 590px);
+  margin: 4svh 0 16px;
+  font:
+    500 clamp(19px, 1.85vw, 34px)/1.24 Tight,
+    sans-serif;
+  letter-spacing: -0.017em;
+}
+.statement span {
+  opacity: clamp(0.22, calc((var(--read, 1) * 1.18 - var(--position)) * 6), 1);
+}
+.manifest .roles {
+  color: #bdbab3;
+  font-size: clamp(14px, 1.08vw, 18px);
+}
+.manifest .roles a {
+  color: var(--bone);
+}
+.manifest .roles a:hover {
+  color: var(--orange);
+}
+.orb {
+  width: min(79vw, 140svh);
+  aspect-ratio: 1;
+  position: absolute;
+  top: 50%;
+  left: 51%;
+  transform: translateY(-43%);
+}
+.orb {
+  background: url('/launch/still.webp') center/contain no-repeat;
+}
+.orb canvas {
+  width: 100%;
+  opacity: 0;
+}
+.billing h1 > span {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-inline: 0.018em;
+}
+.billing h1 b {
+  display: block;
+  font-weight: inherit;
+  animation: bill 1s var(--ease) both;
+}
+.billing h1 > span + span b {
+  animation-delay: 0.095s;
+}
+@keyframes bill {
+  from {
+    transform: translateY(110%);
+  }
+}
+@keyframes landing {
+  from {
+    translate: 0 8svh;
+    opacity: 0;
+  }
+}
+.explorer {
+  animation: landing 1.2s var(--ease) both;
+}
+.launch + .selected {
+  position: relative;
+  color: var(--bone);
+  border-color: #373737;
+}
+.launch + .selected .section-title {
+  font-size: min(8.6vw, 155px);
+}
+.launch + .selected .all-work {
+  background: var(--bone);
+  color: var(--space);
+}
+.launch + .selected .all-work:hover {
+  background: var(--orange);
+}
+.launch + .selected .mono {
+  color: #ada9a1;
+}
+.launch {
+  overflow: clip;
+}
+.launch + .selected .section-title {
+  line-height: 1.15;
+}
+dialog {
+  background: #191919;
+}
+.launch + .selected .project .round {
+  border-color: #636363;
+}
+
+@media (min-width: 761px) and (max-width: 1120px) {
+  .sound span:last-child {
+    display: none;
+  }
+  .masthead:has(.sound) nav {
+    left: 45%;
+  }
+}
+@media (max-width: 760px) {
+  .masthead .sound + .talk {
+    margin-left: 0;
+  }
+  .masthead:has(+ main .launch) nav {
+    background: var(--space);
+  }
+  .manifest {
+    padding: 0 0 64px;
+    display: block;
+    min-height: auto;
+  }
+  .manifest h2 {
+    font-size: 16vw;
+  }
+  .manifest .availability {
+    margin-bottom: 22px;
+  }
+  .orb {
+    position: relative;
+    left: 12%;
+    width: 128vw;
+    top: auto;
+    transform: none;
+    margin-bottom: -66vw;
+  }
+  .statement {
+    width: 100%;
+    margin-top: 24px;
+    font-size: clamp(20px, 4vw, 26px);
+  }
+  .manifest .roles {
+    font-size: clamp(12px, 3.65vw, 17px);
+  }
+  .manifest .actions {
+    margin-top: 22px;
+    gap: 20px;
+  }
+  .launch + .selected .section-title {
+    font-size: 10.2vw;
+  }
+  .launch + .selected .line-link {
+    font-size: 11px;
+  }
+}
+@media (max-aspect-ratio: 11/10) {
+  .billing {
+    top: 18svh;
+  }
+  .billing h1 {
+    font-size: min(21vw, 14svh);
+    line-height: 1.01;
+  }
+  .billing h1 > span {
+    display: block;
+  }
+  .billing p {
+    letter-spacing: 0.12em;
+    font-size: clamp(10px, 2.45vw, 14px);
+    margin-bottom: 2svh;
+  }
+  .explorer {
+    width: 57svh;
+    top: calc(24svh + min(39vw, 25svh));
+  }
+  .horizon {
+    object-position: 65% center;
+  }
+}
+@media (max-width: 660px) {
+  .flight-controls a,
+  .sound.mono {
+    font-size: 10px;
+    letter-spacing: 0.04em;
+  }
+  .skip {
+    gap: 3px;
+  }
+  .sound.mono {
+    gap: 6px;
+  }
+  .sound span:first-child {
+    gap: 2px;
+  }
+  .sound span:last-child {
+    display: none;
+  }
+  .sound {
+    padding: 0 10px;
+  }
+  .explore span {
+    width: 32px;
+    height: 32px;
+  }
+  .explore {
+    gap: 7px;
+  }
+  .launch {
+    --bottom: 3svh;
+  }
+}
+@media (min-aspect-ratio: 2/1) {
+  .billing {
+    top: 22svh;
+  }
+  .explorer {
+    top: 49svh;
+    width: 62svh;
+  }
+  .horizon {
+    object-position: 50% 88%;
+  }
+  .masthead:has(+ main .launch) {
+    height: 18svh;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flight {
+    height: 100svh;
+  }
+  .manifest {
+    margin-top: 0;
+  }
+  .manifest,
+  .statement span,
+  .flight-controls,
+  .billing,
+  .picture {
+    opacity: 1;
+  }
+  .aperture,
+  .ash,
+  .stars {
+    display: none;
+  }
+}
