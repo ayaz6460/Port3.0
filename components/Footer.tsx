@@ -1,5 +1,6 @@
 import { ArrowUp, ArrowUpRight } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
+import { Reveal } from './Motion';
 import { PortfolioLink, Socials, Star, useSite } from './Site';
 
 export default function Footer() {
@@ -11,7 +12,7 @@ export default function Footer() {
         {!contact && (
           <PortfolioLink className="footer-title" path="/contact">
             <Star />
-            {copy.hero_cta_text} <ArrowUpRight />
+            <Reveal>{copy.hero_cta_text}</Reveal> <ArrowUpRight />
           </PortfolioLink>
         )}
         <div className="credits">

@@ -84,7 +84,7 @@ def wire(points,m,d=.024):
         p.co=co
         p.handle_left_type=p.handle_right_type='AUTO'
     o=b.data.objects.new('Cord',c)
-    sc.collection.objects.link(o)
+    b.context.collection.objects.link(o)
     return finish(o,m)
 
 def light(x,y,z,size,power):

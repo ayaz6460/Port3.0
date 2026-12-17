@@ -3,6 +3,14 @@ import json
 import sys
 sys.path.insert(0,"art")
 from studio import *
+# Group the original parts for separate, camera-aligned renders.
+def part(name):
+    group = b.data.collections.get(name)
+    if not group:
+        group = b.data.collections.new(name)
+        sc.collection.children.link(group)
+    b.context.view_layer.active_layer_collection = b.context.view_layer.layer_collection.children[name]
+
 # Rounded rectangular rings for the recessed screen surround and convex glass
 def ring(width,height,depth,r):
     points=[]
@@ -27,13 +35,16 @@ def loft(rows,m,cap=False):
     mesh.update()
     for f in mesh.polygons: f.use_smooth=True
     o=b.data.objects.new('CRT',mesh)
-    sc.collection.objects.link(o)
+    b.context.collection.objects.link(o)
     return finish(o,m)
+part("base")
 box((0,1.36,.108),(2.78,2.51,.2),shadow,.055)
 box((0,1.36,.285),(2.95,2.66,.34),rear,.075)
 box((0,1.38,.45),(2.91,2.58,.1),shadow,.04)
+part("case")
 box((0,1.63,2.145),(3.26,2.28,3.46),rear,.145,8)
 box((0,.513,2.145),(3.22,.13,3.41),shadow,.065)
+part("face")
 box((0,.337,2.145),(3.31,.313,3.49),shell,.07,7)
 box((0,.124,.87),(3.22,.225,.89),shell,.069,6)
 loft([(3.32,3.5,.31,.095),(3.32,3.5,.08,.095),(3.31,3.49,.044,.09),(3.29,3.47,.022,.085),(3.25,3.43,.005,.08),(3.18,3.36,0,.07)],shell).location.z=-.295
@@ -43,7 +54,7 @@ inner=ring(2.88,2.40,0,.23)
 mesh=b.data.meshes.new('Bezel')
 mesh.from_pydata([(x,y,z-.295) for x,y,z in outer]+inner,[],[(i,(i+1)%52,52+(i+1)%52,52+i) for i in range(52)])
 o=b.data.objects.new('Bezel',mesh)
-sc.collection.objects.link(o)
+b.context.collection.objects.link(o)
 finish(o,shell)
 loft([(2.88,2.40,0,.23),(2.84,2.36,.003,.23),(2.808,2.328,.014,.24),(2.78,2.30,.031,.25),(2.65,2.17,.14,.275)],shell)
 loft([(2.655,2.175,.133,.275),(2.58,2.10,.165,.30)],shadow)
@@ -60,14 +71,17 @@ for i in range(6):
     bar=box((-1.182,-.052-.001*i,.86),(.252,.015,.043),rust,.004)
     bar.rotation_euler.y=i*pi/6
 text('AYAZ',(-.661,-.012,.858),.155,rubber,pi/2)
+part("case")
 for i in range(18):
     y=1.07+i*.085
     box((1.628,y,3.164),(.012,.045,.84),shadow,.006)
     box((1.635,y,3.19),(.008,.033,.78),rubber,.003)
     box((1.627,y,.733),(.02,.045,.285),shadow,.005)
     box((0,y,3.875),(2.35,.044,.008),shadow,.004)
+part("base")
 for i in range(7):
     box((1.473, .23+i*.087,.282),(.012,.042,.143),shadow,.005)
+part("keyboard")
 # Keyboard
 ky=-1.14
 box((-.03,ky,.111),(3.76,1.23,.211),rear,.06)
@@ -101,6 +115,7 @@ box((mx,my,.093),(.616,.919,.169),shadow,.08)
 box((mx,my,.182),(.64,.939,.232),shell,.099,7)
 box((mx,my+.16,.284),(.553,.42,.068),shadow,.032)
 for i in (-1,1): box((mx+i*.137,my+.16,.3),(.263,.418,.076),rear,.037)
+part("studio")
 # Studio
 b.ops.mesh.primitive_plane_add(size=200,location=(0,0,0))
 floor=b.context.object
@@ -117,13 +132,14 @@ def pose(angle):
         p=world_to_camera_view(sc,cam,Vector((x,.03,z)))
         return [round(p.x,6),round(1-p.y,6)]
     return [project(-1,3.19),project(1,3.19),project(-1,1.69)]
-out=os.path.abspath('public/machine')
-coords=[pose(28+(i-16)*.56) for i in range(33)]
-with open('components/poses.json','w') as file: json.dump(coords,file)
-frames = sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
-for i in map(int, frames or range(len(coords))):
-    pose(28+(i-16)*.56)
-    sc.render.resolution_x=sc.render.resolution_y=960 if i==16 else 820
-    sc.render.image_settings.quality=84 if i==16 else 70
-    sc.render.filepath=out+'/'+str(i)+'.webp'
-    b.ops.render.render(write_still=True)
+if __name__ == "__main__":
+    out=os.path.abspath('public/machine')
+    coords=[pose(28+(i-16)*.56) for i in range(33)]
+    with open('components/poses.json','w') as file: json.dump(coords,file)
+    frames = sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
+    for i in map(int, frames or range(len(coords))):
+        pose(28+(i-16)*.56)
+        sc.render.resolution_x=sc.render.resolution_y=960 if i==16 else 820
+        sc.render.image_settings.quality=84 if i==16 else 70
+        sc.render.filepath=out+'/'+str(i)+'.webp'
+        b.ops.render.render(write_still=True)

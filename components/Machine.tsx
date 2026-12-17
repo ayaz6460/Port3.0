@@ -1,38 +1,95 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
 import poses from './poses.json';
+import { clamp } from './Motion';
 
 const center = 16;
+const end = poses.length - 1;
+const layers = ['base', 'case', 'board', 'face', 'keyboard'];
 const frameUrl = (index: number) => `/machine/${index}.webp`;
 
 // The first view is a regular image. Decode the adjacent camera angles on demand.
-function useTurntable() {
+function useTurntable(machine: RefObject<HTMLButtonElement | null>) {
   const [frame, setFrame] = useState(center);
   useEffect(() => {
+    const node = machine.current!;
+    const hero = node.closest('.hero')!;
+    const identity = hero.querySelector<HTMLElement>('.identity')!;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const cache = new Map<number, HTMLImageElement>();
     let current = center,
       target = center,
       raf = 0,
       pointer = 0;
-    function step() {
+    let ready = false,
+      opening = 0,
+      displayed = 0,
+      lastTime = 0;
+    function renderParts(value: number) {
+      displayed = value;
+      node.classList.toggle('separated', value > 0);
+      node.style.setProperty('--open', String(value));
+    }
+    function schedule() {
+      if (active && !raf) raf = requestAnimationFrame(step);
+    }
+    // Keep the screen on the final camera angle until the parts have reassembled.
+    function step(time: number) {
       raf = 0;
+      if (reduced.matches) return update();
+      const elapsed = Math.min(time - lastTime, 34);
+      lastTime = time;
+      if (ready && current === end && displayed !== opening) {
+        const delta = opening - displayed;
+        renderParts(Math.abs(delta) < 0.001 ? opening : displayed + delta * (1 - Math.exp(-elapsed / 48)));
+        if (displayed !== opening) return schedule();
+      }
+      if (target === current) return;
       const next = current + Math.sign(target - current);
-      if (target === current || (next !== center && !cache.has(next))) return;
+      if (next !== center && !cache.has(next)) return;
       current = next;
       setFrame(next);
-      raf = requestAnimationFrame(step);
+      schedule();
+    }
+    let loading = false;
+    function loadParts() {
+      if (loading || ready) return;
+      loading = true;
+      Promise.all(
+        Array.from(node.querySelectorAll<HTMLImageElement>('.part')).map((img) => {
+          img.src = img.dataset.src!;
+          return img.decode();
+        }),
+      )
+        .then(() => {
+          if (!active) return;
+          ready = true;
+          schedule();
+        })
+        .catch(() => {
+          loading = false;
+        });
     }
     function update() {
       if (reduced.matches) {
         current = target = center;
+        opening = 0;
+        renderParts(0);
         setFrame(center);
         return;
       }
-      if (scrollY > innerHeight) return;
-      target = Math.max(
-        0,
-        Math.min(poses.length - 1, Math.round(center - pointer * 15 + (scrollY / innerHeight) * 24)),
-      );
+      if (hero.getBoundingClientRect().bottom < 0) return;
+      const mobile = innerWidth <= 760;
+      const distance = mobile ? identity.offsetHeight : 0;
+      const start = mobile ? distance * 0.45 : 0;
+      const travel = mobile
+        ? distance + innerHeight * 0.26
+        : Math.min(innerHeight * 0.9, identity.offsetHeight + innerHeight * 0.38, 920);
+      const progress = clamp((scrollY - start) / travel);
+      const turn = clamp(progress / 0.36);
+      const t = clamp((progress - 0.36) / 0.64);
+      opening = t * t * (3 - 2 * t);
+      if (scrollY > 4) loadParts();
+      target = Math.round((center - pointer * 15) * (1 - turn) + end * turn);
       for (let i = current; i !== target; i += Math.sign(target - i)) {
         const index = i + Math.sign(target - i);
         if (index === center || cache.has(index) || pending.has(index)) continue;
@@ -44,15 +101,16 @@ function useTurntable() {
           .then(() => {
             pending.delete(index);
             cache.set(index, image);
-            if (!raf && active) raf = requestAnimationFrame(step);
+            schedule();
           })
           .catch(() => pending.delete(index));
       }
-      if (!raf) raf = requestAnimationFrame(step);
+      schedule();
     }
     let active = true;
     const pending = new Set<number>();
     function follow(e: PointerEvent) {
+      if (e.pointerType === 'touch' || reduced.matches) return;
       pointer = (e.clientX * 2) / innerWidth - 1;
       update();
     }
@@ -60,6 +118,8 @@ function useTurntable() {
       pointer = 0;
       update();
     }
+    update();
+    window.addEventListener('resize', update);
     reduced.addEventListener('change', update);
     window.addEventListener('pointermove', follow);
     window.addEventListener('scroll', update);
@@ -67,18 +127,20 @@ function useTurntable() {
     return () => {
       active = false;
       cancelAnimationFrame(raf);
+      window.removeEventListener('resize', update);
       reduced.removeEventListener('change', update);
       window.removeEventListener('pointermove', follow);
       window.removeEventListener('scroll', update);
       document.removeEventListener('pointerleave', reset);
     };
-  }, []);
+  }, [machine]);
   return frame;
 }
 
 const reactions = ['Smiling', 'Heart', 'Hello', 'Winking'];
 export default function Machine() {
-  const frame = useTurntable();
+  const machine = useRef<HTMLButtonElement>(null);
+  const frame = useTurntable(machine);
   const angle = frame - center;
   const [face, setFace] = useState(0);
   // Project the live display onto the three corners from the orthographic camera.
@@ -87,6 +149,7 @@ export default function Machine() {
   return (
     <button
       type="button"
+      ref={machine}
       className="machine"
       onClick={() => setFace((face + 1) % reactions.length)}
       aria-label={`${reactions[face]} retro computer. Change expression`}
@@ -108,6 +171,15 @@ export default function Machine() {
         fetchPriority="high"
         draggable="false"
       />
+      {layers.map((name) => (
+        <img
+          key={name}
+          className={'part part-' + name}
+          data-src={'/machine/' + name + '.webp'}
+          alt=""
+          draggable="false"
+        />
+      ))}
       <svg className="display" viewBox="0 0 1000 1000" aria-hidden="true">
         <g transform={`matrix(${matrix.join(' ')})`} fill="currentColor">
           <g key={face} className="pixels">

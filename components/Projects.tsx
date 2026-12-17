@@ -4,6 +4,7 @@ import { ArrowUpRight, ArrowRight, X } from 'lucide-react';
 import { getProjects } from '../lib/supabase';
 import { SEO } from '../lib/useSEO';
 import type { Project } from '../types';
+import { Reveal } from './Motion';
 import { Star } from './Site';
 
 const covers: Record<string, string> = {
@@ -86,7 +87,9 @@ export default function Projects({ featured = false }: { featured?: boolean }) {
       {featured ? (
         <div className="section-head">
           <h2 className="section-title">
-            Selected work<span className="period">.</span>
+            <Reveal>
+              Selected work<span className="period">.</span>
+            </Reveal>
           </h2>
           <Link className="line-link" to="/projects">
             All projects <ArrowUpRight size={18} />
@@ -109,7 +112,9 @@ export default function Projects({ featured = false }: { featured?: boolean }) {
               <span className="mono">{String(i + 1).padStart(2, '0')}</span>
             )}
             <span className="project-info">
-              <strong>{p.title}</strong>
+              <strong>
+                <Reveal>{p.title}</Reveal>
+              </strong>
               <span className="mono">{p.tech.slice(0, 3).join(' / ')}</span>
             </span>
             <span className="round">

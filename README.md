@@ -21,7 +21,8 @@ From the project root, use Blender 4.3 with Cycles to regenerate the artwork.
 
 ```sh
 blender -b -P art/machine.py
+blender -b -P art/layers.py
 blender -b -P art/work.py
 ```
 
-For a single front view use `blender -b -P art/machine.py -- 16`. The script exports camera coordinates to `components/poses.json`. The SVG expressions in `components/Machine.tsx` use these coordinates to follow the screen. The initial page needs one WebP view. Other angles load as the visitor moves the pointer or scrolls. The operating system’s reduced motion preference disables automatic animation and camera changes.
+For a single front view use `blender -b -P art/machine.py -- 16`. The script exports camera coordinates to `components/poses.json`. The SVG expressions in `components/Machine.tsx` use these coordinates to follow the screen. The initial page needs one WebP view. Other angles load as the visitor moves the pointer or scrolls. At the final angle, five transparent layers from `art/layers.py` separate as you scroll through the introduction. The operating system’s reduced motion preference disables automatic animation and camera changes.

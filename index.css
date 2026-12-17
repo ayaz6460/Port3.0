@@ -152,18 +152,32 @@ summary {
   display: none;
 }
 .hero {
-  display: flex;
-  flex-direction: column;
-  min-height: min(calc(100svh - var(--header)), 980px);
-}
-.intro {
+  --stage: max(min(42.24vw, 701px) + 48px, min(100svh - var(--header) - 86px, 894px));
   display: grid;
   grid-template-columns: 52% 48%;
-  align-items: center;
-  flex: 1;
-  padding: clamp(38px, 4.2vh, 72px) 0 18px;
+  grid-template-rows: minmax(var(--stage), auto) auto auto;
+}
+.machine-rail {
+  grid-column: 2;
+  grid-row: 1/4;
+  min-width: 0;
+  pointer-events: none;
+}
+.machine-stage {
+  display: grid;
+  place-items: center;
+  position: sticky;
+  top: clamp(0px, (100svh - var(--stage)) / 2, var(--header));
+  height: var(--stage);
+  z-index: 1;
+}
+.machine {
+  pointer-events: auto;
 }
 .identity {
+  grid-area: 1/1;
+  align-self: center;
+  margin: 30px 0 10px;
   position: relative;
   z-index: 1;
   padding-bottom: 1.6vw;
@@ -265,6 +279,7 @@ summary {
   transform: translateY(-3px);
 }
 .hero-base {
+  grid-area: 2/1/3/3;
   justify-content: space-between;
   padding: 18px 0 32px;
   font-size: 11px;
@@ -360,10 +375,7 @@ summary {
 main {
   animation: enter 0.65s var(--ease);
 }
-.identity h1,
-.machine {
-  animation: enter 0.82s var(--ease);
-}
+
 footer {
   background: var(--ink);
   color: var(--paper);
@@ -774,11 +786,8 @@ dialog::backdrop {
     gap: 25px;
     font-size: 14px;
   }
-  .intro {
-    padding-block: 60px 34px;
-  }
   .hero {
-    min-height: min(calc(100svh - var(--header)), 72vw);
+    --stage: max(465px, min(100svh - var(--header) - 86px, 63vw));
   }
   .scribble {
     top: -4%;
@@ -839,16 +848,21 @@ dialog::backdrop {
     padding-block: 8px;
   }
   .hero {
+    --stage: min(83.66vw, 430px);
+    grid-template-columns: 100%;
+    grid-template-rows: auto calc(var(--stage) + 38px) auto auto;
+  }
+  .machine-rail {
+    grid-area: 2/1/4/2;
+    padding-top: 38px;
     min-height: 0;
   }
-  .intro {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    padding: clamp(42px, 6svh, 64px) 0 0;
+  .machine-stage {
+    top: 12px;
   }
   .identity {
     padding: 0;
+    margin: clamp(42px, 6svh, 64px) 0 0;
   }
   .identity h1 {
     font-size: min(16.65vw, 107px);
@@ -891,7 +905,6 @@ dialog::backdrop {
     align-self: center;
     width: 94%;
     max-width: 430px;
-    margin-top: 38px;
     transform: none;
   }
   .scribble {
@@ -904,6 +917,7 @@ dialog::backdrop {
     margin-left: 0.15em;
   }
   .hero-base {
+    grid-area: 3/1;
     padding: 8px 0 24px;
     font-size: 9px;
     letter-spacing: 0.01em;
@@ -1021,34 +1035,266 @@ dialog::backdrop {
   }
 }
 @media (min-width: 1051px) and (min-aspect-ratio: 5/3) {
-  .intro {
-    padding: 20px 0 0;
+  .hero {
+    --stage: max(min(42.24vw, 701px) + 15px, 100svh - var(--header) - 58px);
   }
   .hero-base {
     padding: 0 0 22px;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    @keyframes lift {
-      from {
-        transform: perspective(1100px) translateY(38px) rotateX(-7deg);
-      }
-      to {
-        transform: none;
-      }
-    }
-    .project-grid .project {
-      transform-origin: top center;
-      animation: lift linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 85%;
-    }
-  }
   .bio figure {
     transition: transform 0.7s var(--ease);
   }
   .bio figure:hover {
     transform: perspective(1000px) rotate(1deg) rotateY(10deg);
+  }
+}
+
+/* The hero and the introduction share one sticky stage. */
+main:has(.hero) {
+  overflow: clip;
+}
+.story {
+  grid-area: 3/1;
+  align-self: center;
+  padding: clamp(60px, 10vh, 120px) 6% clamp(76px, 14vh, 160px) 0;
+  min-height: min(86svh, 860px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+}
+.story-label {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+.story-label .star {
+  width: 26px;
+}
+.story p {
+  font:
+    540 clamp(32px, 3.25vw, 54px)/1.12 Tight,
+    Arial,
+    sans-serif;
+  letter-spacing: -0.028em;
+  margin: 26px 0 36px;
+  text-wrap: balance;
+}
+.story p span {
+  opacity: clamp(0.2, calc((var(--read, 1) * 1.18 - var(--position)) * 6), 1);
+}
+.machine .part {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  visibility: hidden;
+}
+.separated .machine-view {
+  visibility: hidden;
+}
+.separated .part {
+  visibility: visible;
+}
+.separated .part,
+.separated .display {
+  transform: translate(calc(var(--dx) * var(--open)), calc(var(--dy) * var(--open)))
+    scale(calc(1 - 0.25 * var(--open)));
+}
+.part-case {
+  --dx: 29%;
+  --dy: -12%;
+}
+.part-board {
+  --dx: 1%;
+  --dy: -3%;
+}
+.part-face,
+.display {
+  --dx: -30%;
+  --dy: 7%;
+}
+.part-base,
+.part-keyboard {
+  --dx: 0%;
+  --dy: 15%;
+}
+.ground {
+  opacity: calc(1 - var(--open, 0));
+}
+.scribble,
+.hero-base .location {
+  opacity: var(--hint, 1);
+}
+.identity h1 .reveal {
+  display: block;
+}
+.reveal {
+  display: inline-block;
+}
+@keyframes unfold {
+  from {
+    opacity: 0;
+    transform: perspective(800px) translateY(0.7em) rotateX(-72deg);
+    clip-path: inset(-20% -10% 95%);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    clip-path: inset(-30% -10% -40%);
+  }
+}
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .waiting {
+    opacity: 0;
+  }
+  .revealed,
+  .headline,
+  .article h1 {
+    transform-origin: 50% 100%;
+    animation: unfold 0.73s var(--ease) backwards;
+  }
+  .identity h1 .reveal + .reveal {
+    animation-delay: 0.105s;
+  }
+  .job,
+  .roles,
+  .actions {
+    animation: settle 0.55s var(--ease) 0.23s backwards;
+  }
+  .roles {
+    animation-delay: 0.29s;
+  }
+  .actions {
+    animation-delay: 0.35s;
+  }
+  .machine-stage {
+    animation: settle 0.8s var(--ease) backwards;
+  }
+  @supports (animation-timeline: view()) {
+    @keyframes arrive {
+      from {
+        transform: perspective(1100px) translate3d(0, 64px, -95px) rotateX(24deg) rotateY(var(--tilt, 8deg));
+      }
+      to {
+        transform: none;
+      }
+    }
+    @keyframes drift {
+      from {
+        translate: 0 8%;
+      }
+      to {
+        translate: 0 -5%;
+      }
+    }
+    @keyframes spin {
+      from {
+        rotate: -115deg;
+      }
+      to {
+        rotate: 0deg;
+      }
+    }
+    .project-grid .project:nth-child(even) {
+      --tilt: -8deg;
+    }
+    .project-grid .project {
+      transform-origin: 50% 0;
+      animation: arrive linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+    .project-grid .poster:not(.custom) img {
+      animation: drift linear both;
+      animation-timeline: view();
+      animation-range: entry 0% exit 100%;
+    }
+    .footer-title .star,
+    .story-label .star {
+      animation: spin linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 44%;
+    }
+    @keyframes progress {
+      from {
+        transform: scaleX(0);
+      }
+      to {
+        transform: scaleX(1);
+      }
+    }
+    body:has(.masthead)::before {
+      content: '';
+      position: fixed;
+      inset: 0 0 auto;
+      height: 3px;
+      background: var(--orange);
+      z-index: 10;
+      transform-origin: left;
+      animation: progress linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+}
+@media (max-width: 760px) {
+  .hero-base {
+    margin-bottom: 27svh;
+    opacity: var(--prompt, 1);
+  }
+  .hero-base a {
+    scroll-margin-top: 40svh;
+  }
+  .hero-base .location {
+    opacity: 1;
+  }
+  .hero-base:has(:focus-visible) {
+    opacity: 1;
+  }
+  .past-hint .hero-base:not(:has(:focus-visible)) {
+    visibility: hidden;
+  }
+  .story {
+    grid-area: 4/1;
+    min-height: 0;
+    padding: clamp(28px, 6svh, 70px) 0 74px;
+    scroll-margin-top: min(calc(var(--stage) + 18px), 39svh);
+  }
+  .story p {
+    font-size: clamp(27px, 7.5vw, 38px);
+    margin: 20px 0 24px;
+  }
+  .separated .part,
+  .separated .display {
+    scale: calc(1 - var(--open) * 0.095);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .story p span {
+    opacity: 1;
+  }
+  .machine-stage {
+    position: static;
+  }
+  .hero-base {
+    margin-bottom: 0;
+  }
+  .machine-rail {
+    grid-row-end: 3;
+  }
+  .story {
+    grid-column: 1/-1;
+    min-height: 0;
+    max-width: 980px;
+    scroll-margin-top: 0;
   }
 }
