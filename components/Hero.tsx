@@ -1,8 +1,9 @@
-import { ArrowDownRight, ArrowUpRight, ChevronsDown } from 'lucide-react';
-import { useEffect, useLayoutEffect, useRef } from 'react';
+import { ArrowDownRight, ArrowUpRight, ChevronsDown, Play } from 'lucide-react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { clamp, Words } from './Motion';
 import { Socials, useSite } from './Site';
 import { SEO } from '../lib/useSEO';
+import { ReelPlayer, ScrollReel } from './Reel';
 import Mars from './Mars';
 import { starfield } from './starfield';
 
@@ -127,110 +128,122 @@ export default function Hero() {
   const copy = useSite();
   useEffect(SEO.home, []);
   const ref = useFlight();
+  const [playing, setPlaying] = useState(false);
   return (
-    <section className="launch" id="home" ref={ref}>
-      <div className="flight">
-        <div className="launch-frame">
-          <div className="picture">
-            <div className="depth">
-              <img
-                className="horizon"
-                width="1672"
-                height="941"
-                src="/launch/horizon.webp"
-                alt=""
-                fetchPriority="high"
-              />
-              <div className="billing">
-                <p className="mono">{copy.hero_badge}</p>
-                <h1>
-                  <span>
-                    <b>{copy.hero_title_first}</b>
-                  </span>{' '}
-                  <span>
-                    <b>{copy.hero_title_last}</b>
-                  </span>
-                </h1>
-              </div>
-              <img
-                className="mascot"
-                width="1122"
-                height="1402"
-                src="/launch/mascot.webp"
-                alt="A fluffy black cat in orange headphones and an Ayaz hoodie waves hello."
-                fetchPriority="high"
-              />
-            </div>
-            <div className="ash" aria-hidden="true">
-              {Array.from({ length: 38 }, (_, i) => (
-                <i
-                  key={i}
-                  style={{
-                    left: ((i * 31.79) % 100) + '%',
-                    top: 36 + ((i * 47.3) % 68) + '%',
-                    animationDelay: -i * 0.71 + 's',
-                    animationDuration: 6 + (i % 7) + 's',
-                  }}
+    <>
+      <section className="launch" id="home" ref={ref}>
+        <div className="flight">
+          <div className="launch-frame">
+            <div className="picture">
+              <div className="depth">
+                <img
+                  className="horizon"
+                  width="1672"
+                  height="941"
+                  src="/reel/bay.webp"
+                  alt=""
+                  fetchPriority="high"
                 />
-              ))}
+                <img className="palm palm-left" src="/reel/palm.webp" alt="" />
+                <img className="palm palm-right" src="/reel/palm.webp" alt="" />
+                <div className="billing">
+                  <p className="mono">{copy.hero_badge}</p>
+                  <h1>
+                    <span>
+                      <b>{copy.hero_title_first}</b>
+                    </span>{' '}
+                    <span>
+                      <b>{copy.hero_title_last}</b>
+                    </span>
+                  </h1>
+                </div>
+                <img
+                  className="mascot"
+                  width="1122"
+                  height="1402"
+                  src="/launch/mascot.webp"
+                  alt="A fluffy black cat in orange headphones and an Ayaz hoodie waves hello."
+                  fetchPriority="high"
+                />
+              </div>
+              <div className="ash" aria-hidden="true">
+                {Array.from({ length: 38 }, (_, i) => (
+                  <i
+                    key={i}
+                    style={{
+                      left: ((i * 31.79) % 100) + '%',
+                      top: 36 + ((i * 47.3) % 68) + '%',
+                      animationDelay: -i * 0.71 + 's',
+                      animationDuration: 6 + (i % 7) + 's',
+                    }}
+                  />
+                ))}
+              </div>
+              <svg className="aperture" width="100%" height="100%" aria-hidden="true">
+                <path
+                  fillRule="evenodd"
+                  d="M-500 -500H500V500H-500Z M0 32 9 2h8l3 15L31 2h8L30 32h-8l5-16-10 13h-2l-3-13-4 16zm32 0L51 2h9l3 30h-8l-.4-5H44l-3 5zm16-12h6.1l-.6-9z"
+                />
+              </svg>
             </div>
-            <svg className="aperture" width="100%" height="100%" aria-hidden="true">
-              <path
-                fillRule="evenodd"
-                d="M-500 -500H500V500H-500Z M0 32 9 2h8l3 15L31 2h8L30 32h-8l5-16-10 13h-2l-3-13-4 16zm32 0L51 2h9l3 30h-8l-.4-5H44l-3 5zm16-12h6.1l-.6-9z"
-              />
-            </svg>
+            <canvas className="stars" aria-hidden="true" />
+            <div className="flight-controls">
+              <button className="play-reel mono" onClick={() => setPlaying(true)} aria-haspopup="dialog">
+                <span>
+                  <Play fill="currentColor" size={18} />
+                </span>
+                Play reel
+              </button>
+              <a href="#intro" className="explore mono" aria-label="Scroll to explore">
+                <span>
+                  <ChevronsDown size={20} />
+                </span>
+              </a>
+              <a href="#work" className="skip mono">
+                View work <ArrowDownRight size={18} />
+              </a>
+            </div>
           </div>
-          <canvas className="stars" aria-hidden="true" />
-          <div className="flight-controls">
-            <a href="#intro" className="explore mono">
+        </div>
+        <div className="manifest" id="intro">
+          <Mars />
+          <div className="wrap">
+            <div className="availability mono">
+              <span />
+              {copy.availability}
+            </div>
+            <h2>
+              <span>Full-stack</span>{' '}
               <span>
-                <ChevronsDown size={20} />
-              </span>{' '}
-              Scroll to explore
-            </a>
-            <a href="#work" className="skip mono">
-              View work <ArrowDownRight size={18} />
-            </a>
+                &amp; mobile<span className="period">.</span>
+              </span>
+            </h2>
+            <p className="statement">
+              <Words text={copy.hero_description} />
+            </p>
+            <p className="roles">
+              Founder of{' '}
+              <a href={copy.hero_founder_url} target="_blank" rel="noreferrer">
+                {copy.hero_founder_text.split('— ').pop()}
+                <ArrowUpRight />
+              </a>{' '}
+              &amp; co-founder of{' '}
+              <a href={copy.hero_cofounder_url} target="_blank" rel="noreferrer">
+                {copy.hero_cofounder_text.split('— ').pop()}
+                <ArrowUpRight />
+              </a>
+            </p>
+            <div className="actions">
+              <a href="#about" className="line-link">
+                About me <ArrowUpRight size={18} />
+              </a>
+              <Socials icons />
+            </div>
           </div>
         </div>
-      </div>
-      <div className="manifest" id="intro">
-        <Mars />
-        <div className="wrap">
-          <div className="availability mono">
-            <span />
-            {copy.availability}
-          </div>
-          <h2>
-            <span>Full-stack</span>{' '}
-            <span>
-              &amp; mobile<span className="period">.</span>
-            </span>
-          </h2>
-          <p className="statement">
-            <Words text={copy.hero_description} />
-          </p>
-          <p className="roles">
-            Founder of{' '}
-            <a href={copy.hero_founder_url} target="_blank" rel="noreferrer">
-              {copy.hero_founder_text.split('— ').pop()}
-              <ArrowUpRight />
-            </a>{' '}
-            &amp; co-founder of{' '}
-            <a href={copy.hero_cofounder_url} target="_blank" rel="noreferrer">
-              {copy.hero_cofounder_text.split('— ').pop()}
-              <ArrowUpRight />
-            </a>
-          </p>
-          <div className="actions">
-            <a href="#about" className="line-link">
-              About me <ArrowUpRight size={18} />
-            </a>
-            <Socials icons />
-          </div>
-        </div>
-      </div>
-    </section>
+      </section>
+      <ScrollReel />
+      {playing && <ReelPlayer onClose={() => setPlaying(false)} />}
+    </>
   );
 }

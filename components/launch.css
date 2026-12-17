@@ -217,7 +217,7 @@ main:has(.launch) {
   justify-content: space-between;
   pointer-events: none;
 }
-.flight-controls a,
+.flight-controls :is(a, button),
 .sound {
   display: flex;
   align-items: center;
@@ -225,7 +225,7 @@ main:has(.launch) {
   min-height: 40px;
   pointer-events: auto;
 }
-.flight-controls a,
+.flight-controls :is(a, button),
 .sound.mono {
   font-size: clamp(11px, 0.86vw, 14px);
   letter-spacing: 0.09em;
@@ -241,7 +241,7 @@ main:has(.launch) {
   display: grid;
   place-items: center;
 }
-.flight-controls a {
+.flight-controls :is(a, button) {
   text-shadow:
     0 1px 4px #160700,
     0 0 12px #160700;
@@ -461,7 +461,7 @@ dialog {
   }
 }
 @media (max-width: 660px) {
-  .flight-controls a,
+  .flight-controls :is(a, button),
   .sound.mono {
     font-size: 10px;
     letter-spacing: 0.04em;
@@ -613,7 +613,7 @@ dialog {
   }
 }
 @media (max-aspect-ratio: 1/1) {
-  .flight-controls a {
+  .flight-controls :is(a, button) {
     padding-inline: 10px;
     min-height: 36px;
     background: var(--space);
@@ -629,5 +629,90 @@ dialog {
   .mascot {
     top: 44svh;
     width: 48.5svh;
+  }
+}
+
+.palm {
+  position: absolute;
+  width: min(31vw, 52svh);
+  top: 45%;
+  transform-origin: center bottom;
+  transform: translate3d(calc(var(--look-x) * 2vw), 0, calc(10svh + var(--approach) * 47svh))
+    scaleX(var(--mirror, 1));
+}
+.palm-left {
+  left: max(-16%, -24svh);
+}
+.palm-right {
+  right: max(-19%, -28svh);
+  top: 56%;
+  --mirror: -1;
+}
+.flight-controls {
+  align-items: center;
+}
+.flight-controls .play-reel,
+.flight-controls .skip {
+  background: #0b0b0be6;
+  border-radius: 48px;
+  padding: 8px 18px;
+}
+.flight-controls .play-reel {
+  padding: 5px 22px 5px 5px;
+  gap: 14px;
+}
+.flight-controls .explore {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #0b0b0bc9;
+  border-radius: 50%;
+  padding: 0;
+  width: 40px;
+  height: 40px;
+  justify-content: center;
+}
+.play-reel span {
+  width: 44px;
+  aspect-ratio: 1;
+  background: var(--bone);
+  color: var(--space);
+  display: grid;
+  place-items: center;
+  padding-left: 2px;
+  border-radius: 50%;
+  outline: 1px solid #fff5;
+  outline-offset: 4px;
+  transition:
+    transform 0.3s var(--ease),
+    outline-offset 0.3s var(--ease);
+}
+.play-reel:hover span {
+  transform: scale(1.08);
+  outline-offset: 7px;
+}
+@media (max-aspect-ratio: 1/1) {
+  .palm {
+    width: 64vw;
+  }
+  .palm-left {
+    left: -41%;
+  }
+  .palm-right {
+    right: -44%;
+    top: 48%;
+  }
+  .flight-controls .skip {
+    padding: 4px 10px;
+  }
+  .play-reel span {
+    width: 30px;
+    outline: none;
+  }
+  .play-reel svg {
+    width: 14px;
+  }
+  .flight-controls .play-reel {
+    padding: 4px 12px 4px 4px;
   }
 }

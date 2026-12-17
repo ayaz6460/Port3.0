@@ -14,6 +14,15 @@
   color: var(--bone);
 
   --travel: 0;
+  --entry: clamp(0, calc((-0.28 - var(--travel)) * 1.6), 1);
+  --side: -1;
+  --cut: calc(var(--entry) * 14%);
+  clip-path: polygon(
+    var(--cut) 0,
+    calc(100% - var(--cut) * 0.5) 0,
+    calc(100% - var(--cut)) 100%,
+    calc(var(--cut) * 0.5) 100%
+  );
   --look: 0;
   --focus: 50%;
   --type: 29%;
@@ -22,6 +31,7 @@
 }
 #about .scene,
 #blog .scene {
+  --side: 1;
   --type: 69%;
   --cat: 30%;
 }
@@ -63,7 +73,8 @@
   aspect-ratio: 3.1;
   translate: calc(var(--look) * -1.8vw) 0;
   transform-origin: var(--focus) 50%;
-  transform: translate(calc(-1 * var(--focus)), calc(-50% + var(--travel) * 5%)) scale(1.13);
+  transform: translate(calc(-1 * var(--focus)), calc(-50% + var(--travel) * 5%))
+    scale(calc(1.13 + var(--entry) * 0.34));
 }
 .scene-sky img,
 .scene-cat img {
@@ -92,7 +103,8 @@
   text-align: center;
   translate: calc(var(--look) * -0.65vw) 0;
   transform: translate(-50%, calc(-50% + var(--travel) * 22%)) perspective(1000px)
-    translateZ(calc(var(--travel) * 70px));
+    translate3d(calc(var(--entry) * var(--side) * 24vw), 0, calc(var(--travel) * 70px))
+    rotateY(calc(var(--entry) * var(--side) * -32deg));
 }
 .scene-copy .mono {
   letter-spacing: 0.19em;
@@ -116,7 +128,12 @@
   left: var(--cat);
   transform-origin: bottom center;
   translate: calc(var(--look) * 2.25vw) 0;
-  transform: translateX(-50%) perspective(1000px) translateZ(calc(var(--travel) * 160px));
+  transform: translateX(-50%) perspective(1000px)
+    translate3d(
+      calc(var(--entry) * var(--side) * -18vw),
+      calc(var(--entry) * 15%),
+      calc(var(--travel) * 240px)
+    );
 }
 /* Each pair of square character portraits shares a transparent WebP. */
 .scene-cat img {
